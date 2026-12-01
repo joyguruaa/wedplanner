@@ -171,10 +171,11 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .qe-top .tot{margin-left:auto;text-align:right}.qe-top .tot small{display:block;font-size:11px;color:var(--muted)}.qe-top .tot b{font-size:22px;color:var(--brand)}
 .qe-help{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}.qe-help code{background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--ink)}
 .qe-sec{margin:14px 0 4px;font-size:12px;font-weight:700;color:var(--brand);display:flex;justify-content:space-between}
-.qe-row{display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.qe-row{display:grid;grid-template-columns:1fr 128px 34px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
 .qe-row .nm{font-size:14px;line-height:1.3}.qe-row.off .nm{color:var(--muted)}.qe-row.off .nm::after{content:' (not in total)';font-size:11px}
 .qe-row input{width:100%;padding:10px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font:inherit;font-size:16px;text-align:right;color:var(--ink)}
 .qe-row input:focus{outline:2px solid var(--gold);background:var(--surface)}
+.qe-del{width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;white-space:nowrap}.qe-del:hover{background:var(--surface2);color:var(--bad)}.qe-del.sure{width:auto;padding:0 8px;background:var(--bad);color:#fff;font-size:12px;font-weight:700}.qe-row.sure-row{grid-template-columns:1fr 128px auto}
 .qe-row input.bad{outline:2px solid var(--bad)}
 .qe-row .eq{grid-column:2;font-size:11px;color:var(--good);text-align:right;margin-top:-4px;min-height:0}
 .qe-new{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:14px;padding:12px;border-radius:14px;background:var(--surface2)}
@@ -726,7 +727,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.01-b</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.01-c</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -997,10 +998,10 @@ function quoteEntry(vid){
   if($('vdlg').open)$('vdlg').close();
   const v=S.vendors.find(x=>x.id===vid);if(!v)return;QE=vid;
   const q=S.quotes[vid]||{},items=itemsFor(v.group),secs=[...new Set(items.map(i=>i.sec))];
-  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip&&!isPkg(it)?'off':''}"><span class="nm">${isPkg(it)?'📦 ':''}${esc(it.name)}${isPkg(it)?'<br><small class="muted">If filled, this becomes the vendor’s total</small>':''}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><span class="eq"></span></div>`).join('')).join('');
+  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip&&!isPkg(it)?'off':''}"><span class="nm">${isPkg(it)?'📦 ':''}${esc(it.name)}${isPkg(it)?'<br><small class="muted">If filled, this becomes the vendor’s total</small>':''}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><button type="button" class="qe-del" data-qedel="${it.id}" title="Remove this item from the list">✕</button><span class="eq"></span></div>`).join('')).join('');
   openSheet(`✍️ ${esc(v.name)} — prices`,`<div class="full">
     <div class="qe-top"><input class="search" style="margin:0;flex:1" placeholder="🔍 Find item…" data-qefind><div class="tot"><small>Total</small><b data-qetot>${inr(vendorTotal(vid))}</b></div></div>
-    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted. If the vendor gave only one total, fill the 📦 package row.</p>
+    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted. Tap ✕ to remove an item you don’t need. If the vendor gave only one total, fill the 📦 package row.</p>
     <div data-qerows>${rows||'<div class="empty">No items yet — add one below.</div>'}</div>
     <div class="qe-new"><span class="lbl">➕ Vendor quoted something not in the list? Add it here</span><input data-qenm placeholder="Item / service name" list="qeitems"><input data-qepr inputmode="decimal" placeholder="Price"><button type="button" class="btn sm" data-qenew>Add</button></div>
     <datalist id="qeitems">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist></div>`,
@@ -2014,6 +2015,12 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);return;}const d=t.dataset;
   if(d.qe)return quoteEntry(d.qe);
   if(d.qadd)return quickPrice(d.qadd);
+  if(d.qedel){const b=t,row=b.closest('.qe-row');
+    if(!b.classList.contains('sure')){$('sheet').querySelectorAll('.qe-del.sure').forEach(x=>{x.classList.remove('sure');x.textContent='✕';x.closest('.qe-row').classList.remove('sure-row');});b.classList.add('sure');row.classList.add('sure-row');b.textContent=ikey((S.vendors.find(x=>x.id===QE)||{}).group||UI.qg)==='plan'?'Remove (Decor + Event)?':'Remove?';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');row.classList.remove('sure-row');b.textContent='✕';},4000);return;}
+    const id=d.qedel;S.items=S.items.filter(i=>i.id!==id);Object.values(S.quotes).forEach(q=>{if(q)delete q[id];});save();
+    const sec=row.previousElementSibling;row.remove();
+    if(sec&&sec.classList.contains('qe-sec')&&!(sec.nextElementSibling&&sec.nextElementSibling.classList.contains('qe-row')))sec.remove();
+    const el=$('sheet').querySelector('[data-qetot]');if(el&&QE)el.textContent=inr(vendorTotal(QE));toast('Item removed');return;}
   if(d.qenew!==undefined)return qeAddNew();
   if(d.openv)return openVendor(d.openv);
   if(d.vclose!==undefined)return $('vdlg').close();
