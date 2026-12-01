@@ -167,6 +167,19 @@ label.f input,label.f select,label.f textarea{width:100%;padding:11px 12px;borde
 label.f input:focus,label.f select:focus{outline:2px solid var(--gold);background:var(--surface)}
 .sheet .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
+.qe-top{position:sticky;top:0;z-index:2;background:var(--surface);margin:-4px -18px 10px;padding:14px 18px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.qe-top .tot{margin-left:auto;text-align:right}.qe-top .tot small{display:block;font-size:11px;color:var(--muted)}.qe-top .tot b{font-size:22px;color:var(--brand)}
+.qe-help{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}.qe-help code{background:var(--surface2);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.qe-sec{margin:14px 0 4px;font-size:12px;font-weight:700;color:var(--brand);display:flex;justify-content:space-between}
+.qe-row{display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.qe-row .nm{font-size:14px;line-height:1.3}.qe-row.off .nm{color:var(--muted)}.qe-row.off .nm::after{content:' (not in total)';font-size:11px}
+.qe-row input{width:100%;padding:10px 10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font:inherit;font-size:16px;text-align:right;color:var(--ink)}
+.qe-row input:focus{outline:2px solid var(--gold);background:var(--surface)}
+.qe-row input.bad{outline:2px solid var(--bad)}
+.qe-row .eq{grid-column:2;font-size:11px;color:var(--good);text-align:right;margin-top:-4px;min-height:0}
+.qe-new{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin-top:14px;padding:12px;border-radius:14px;background:var(--surface2)}
+.qe-new input{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:15px;color:var(--ink);min-width:0}
+.qe-new .lbl{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted)}
 .thumbbtn{border:0;padding:0;background:none;flex:0 0 40px;width:40px;height:40px;border-radius:12px;overflow:hidden;position:relative}
 .thumbbtn img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbbtn::after{content:"✓";position:absolute;right:2px;bottom:2px;background:var(--good);color:#fff;border-radius:6px;font-size:9px;padding:0 3px}
@@ -713,7 +726,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.11.26-b</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.11.30-a</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -858,6 +871,17 @@ const DEFAULT_ITEMS=[
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+/* read any price people type: 15000, 15,000, ₹15k, 1.5L, 2 lakh, ১৫০০০, 15 হাজার, 200x350, 12000+3000 */
+function parseAmt(raw){
+  let t=String(raw??'').trim();if(!t)return '';
+  t=t.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).toLowerCase()
+    .replace(/₹|rs\.?|inr|টাকা|taka|\/-|,/g,'')
+    .replace(/(\d*\.?\d+)\s*(lakhs?|lacs?|lac|l|লাখ|লক্ষ)(?![a-z])/g,'($1*100000)')
+    .replace(/(\d*\.?\d+)\s*(thousand|k|হাজার)(?![a-z])/g,'($1*1000)')
+    .replace(/[x×✕]/g,'*').replace(/÷/g,'/').replace(/\s+/g,'');
+  if(!/^[\d.+\-*/()]+$/.test(t))return NaN;
+  try{const v=Function('"use strict";return('+t+')')();return isFinite(v)&&v>=0?Math.round(v*100)/100:NaN;}catch(e){return NaN;}
+}
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
 const initials=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -957,6 +981,64 @@ $('sheet').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromE
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
 
 function sheetVendor(g){openSheet(`Add ${esc(GR(g).title)} vendor`,field('name','Name','text','',{full:1,req:1,ph:GR(g).ph||'Vendor name'})+field('phone','Phone / WhatsApp','tel','',{full:1}),d=>{S.vendors.push({id:uid(),name:d.name.trim(),phone:d.phone.trim(),group:g,type:GR(g).title});save();render();toast('Vendor added');});}
+/* ---------- easy price entry ---------- */
+function setQuote(vid,iid,n){if(n===''||n===0){if(S.quotes[vid])delete S.quotes[vid][iid];}else(S.quotes[vid]||={})[iid]=n;if(typeof quoteNotifyLater==='function')quoteNotifyLater(vid);}
+function newItem(g,name,sec){const it={id:uid(),name,sec:sec||'অতিরিক্ত (ভেন্ডর যা দিয়েছে)',skip:false};if(ikey(g)!=='plan')it.g=g;S.items.push(it);return it;}
+let QE=null;
+function quoteEntry(vid){
+  if($('vdlg').open)$('vdlg').close();
+  const v=S.vendors.find(x=>x.id===vid);if(!v)return;QE=vid;
+  const q=S.quotes[vid]||{},items=itemsFor(v.group),secs=[...new Set(items.map(i=>i.sec))];
+  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip?'off':''}"><span class="nm">${esc(it.name)}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><span class="eq"></span></div>`).join('')).join('');
+  openSheet(`✍️ ${esc(v.name)} — prices`,`<div class="full">
+    <div class="qe-top"><input class="search" style="margin:0;flex:1" placeholder="🔍 Find item…" data-qefind><div class="tot"><small>Total</small><b data-qetot>${inr(vendorTotal(vid))}</b></div></div>
+    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted.</p>
+    <div data-qerows>${rows||'<div class="empty">No items yet — add one below.</div>'}</div>
+    <div class="qe-new"><span class="lbl">➕ Vendor quoted something not in the list? Add it here</span><input data-qenm placeholder="Item / service name" list="qeitems"><input data-qepr inputmode="decimal" placeholder="Price"><button type="button" class="btn sm" data-qenew>Add</button></div>
+    <datalist id="qeitems">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist></div>`,
+  ()=>{QE=null;render();},'Done');
+  const first=$('sheet').querySelector('[data-qi]');if(first)setTimeout(()=>first.focus(),60);
+}
+function qeAddNew(){const vid=QE,v=S.vendors.find(x=>x.id===vid);if(!v)return;
+  const nm=$('sheet').querySelector('[data-qenm]'),pr=$('sheet').querySelector('[data-qepr]');const name=nm.value.trim(),n=parseAmt(pr.value);
+  if(!name){nm.focus();return toast('Type the item name');}
+  if(Number.isNaN(n)||n===''){pr.focus();return toast('Type a price like 5000 or 5k');}
+  let it=itemsFor(v.group).find(i=>i.name.trim().toLowerCase()===name.toLowerCase());if(!it)it=newItem(v.group,name);
+  setQuote(vid,it.id,n);save();toast('Added ✓');quoteEntry(vid);
+  setTimeout(()=>{const el=$('sheet').querySelector(`[data-qi="${it.id}"]`);if(el)el.scrollIntoView({block:'center'});},80);
+}
+$('sheet').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.qi&&QE){const n=parseAmt(t.value),eq=t.nextElementSibling;
+    if(Number.isNaN(n)){t.classList.add('bad');eq.textContent='?';return;}
+    t.classList.remove('bad');eq.textContent=(n!==''&&String(n)!==t.value.trim())?'= '+inr(n):'';
+    setQuote(QE,t.dataset.qi,n);save();const el=$('sheet').querySelector('[data-qetot]');if(el)el.textContent=inr(vendorTotal(QE));}
+  if(t.dataset.qefind!==undefined){const f=t.value.toLowerCase();$('sheet').querySelectorAll('.qe-row').forEach(r=>r.style.display=!f||r.querySelector('.nm').textContent.toLowerCase().includes(f)?'':'none');$('sheet').querySelectorAll('.qe-sec').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.classList.contains('qe-row')){if(n.style.display!=='none')any=true;n=n.nextElementSibling;}h.style.display=any?'':'none';});}
+  if(t.name==='price'){const n=parseAmt(t.value),o=$('sheet').querySelector('[data-qpeq]');if(o)o.textContent=Number.isNaN(n)?'Couldn’t read that':(n!==''&&String(n)!==t.value.trim()?'= '+inr(n):'');}
+  if(t.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=t.value==='__new'?'':'none';}
+});
+$('sheet').addEventListener('change',e=>{if(e.target.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=e.target.value==='__new'?'':'none';}});
+$('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
+  if(t.dataset.qi){e.preventDefault();const all=[...$('sheet').querySelectorAll('[data-qi]')].filter(x=>x.closest('.qe-row').style.display!=='none');const nx=all[all.indexOf(t)+1];if(nx)nx.focus();else t.blur();}
+  else if(t.dataset.qenm!==undefined){e.preventDefault();$('sheet').querySelector('[data-qepr]').focus();}
+  else if(t.dataset.qepr!==undefined){e.preventDefault();qeAddNew();}
+  else if(t.dataset.qefind!==undefined){e.preventDefault();}
+});
+$('dlg').addEventListener('close',()=>{if(QE){QE=null;render();}});
+function quickPrice(g,pre={}){
+  const G=GR(g),V=S.vendors.filter(v=>v.group===g),items=itemsFor(g);
+  openSheet(`＋ Add price — ${G.icon} ${esc(G.title)}`,
+    field('vend','Vendor','select',pre.vid||(V[0]?V[0].id:'__new'),{full:1,options:[...V.map(v=>({v:v.id,t:v.name})),{v:'__new',t:'➕ New vendor…'}]})+
+    `<div class="full fgrid" data-newvwrap style="${V.length&&!pre.newv?'display:none':''}">${field('vname','New vendor name','text','',{ph:G.ph||'Vendor / shop name'})}${field('vphone','Phone','tel','')}</div>`+
+    `<datalist id="qpitems">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist>`+
+    field('item','What is the price for?','text','',{full:1,req:1,list:'qpitems',ph:'Pick from list or type anything — e.g. Gate, Lighting, Full package'})+
+    `<label class="f full"><span>Price</span><input name="price" type="text" inputmode="decimal" required autocomplete="off" placeholder="e.g. 15000, 15k, 1.5L, 200x350"><small data-qpeq style="color:var(--good);font-size:12px"></small></label>`+
+    `<label class="f full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="more" value="1" checked style="width:auto"> <span style="margin:0">Keep this open to add another price</span></label>`,
+  d=>{const n=parseAmt(d.price);if(Number.isNaN(n)||n===''){toast('Couldn’t read the price — try 15000, 15k or 1.5L');return false;}
+    let vid=d.vend;if(vid==='__new'){const name=(d.vname||'').trim();if(!name){toast('Type the new vendor name');return false;}const nv={id:uid(),name,phone:(d.vphone||'').trim(),group:g,type:G.title};S.vendors.push(nv);vid=nv.id;}
+    const name=d.item.trim();let it=items.find(i=>i.name.trim().toLowerCase()===name.toLowerCase());if(!it)it=newItem(g,name);
+    setQuote(vid,it.id,n);save();render();const vn=S.vendors.find(x=>x.id===vid).name;toast(`${vn}: ${it.name} = ${inr(n)} ✓`);
+    if(d.more)setTimeout(()=>quickPrice(g,{vid}),250);},'Save price');
+}
 function sheetTerms(vid){const v=S.vendors.find(x=>x.id===vid),t=S.terms[vid]||{};
   openSheet(`Terms — ${esc(v.name)}`,field('gst','Transport / labour / GST included?','select',t.gst||'?',{options:['?','Yes','No','Partly']})+field('adv','Advance asked (₹)','number',t.adv||'')+field('dates','Setup / removal dates','text',t.dates||'',{full:1,ph:'e.g. setup 24th, remove 28th'})+field('note','Damage terms / notes','text',t.note||'',{full:1})+field('phone','Phone','tel',v.phone||'',{full:1}),
   d=>{S.terms[vid]={gst:d.gst,adv:d.adv,dates:d.dates,note:d.note};v.phone=d.phone;save();render();toast('Saved');});}
@@ -1016,13 +1098,13 @@ function buildQuoteBody(g){
   $('qBody').innerHTML=`
   <div class="card">
     <div class="head"><div><h2>${G.icon} ${esc(G.title)} quotations</h2><div class="muted">${plan?'Every item from your decoration plan, side by side':'Compare vendors item by item'}${G.custom?` · counted under “${esc(G.cat)}”`:''}</div></div>
-      <div class="tools">${G.custom?`<button class="btn sm soft" data-editgroup="${g}">✎</button><button class="btn sm soft" data-delgroup="${g}">🗑</button>`:''}<button class="btn sm wa" data-shq="${g}" title="Share comparison on WhatsApp">🟢 Share</button><button class="btn sm" data-addv="${g}">+ Vendor</button></div></div>
+      <div class="tools">${G.custom?`<button class="btn sm soft" data-editgroup="${g}">✎</button><button class="btn sm soft" data-delgroup="${g}">🗑</button>`:''}<button class="btn sm wa" data-shq="${g}" title="Share comparison on WhatsApp">🟢 Share</button><button class="btn sm soft" data-addv="${g}">+ Vendor</button><button class="btn sm" data-qadd="${g}">＋ Add price</button></div></div>
     <div class="vgrid" data-vgrid></div>
     <div data-mix></div>
   </div>
   <div class="card">
-    <div class="head"><h2>Item-wise prices</h2><button class="btn sm soft" data-additem>+ Item</button></div>
-    <p class="hint">Green = cheapest for that item. ☑ = counted in the total.${plan?' Food rows (১৩, ১৪) and the package row start unticked. If a vendor includes groceries, tick “বাজার সহ মোট” and untick the labour row. Items added here appear in both the Decorator and Event lists.':' Optional rows and the package row start unticked. Tick the package row if a vendor gives only one total price.'}</p>
+    <div class="head"><h2>Item-wise prices</h2><div class="tools"><button class="btn sm soft" data-additem>+ Item</button><button class="btn sm" data-qadd="${g}">＋ Add price</button></div></div>
+    <p class="hint">Type prices any way: <b>15000</b>, <b>15k</b>, <b>1.5L</b>, <b>২ লাখ</b>, <b>200x350</b> (rate × qty) or <b>12000+3000</b>. Tap <b>✍️ Prices</b> on a vendor for a bigger one-vendor form. Green = cheapest for that item. ☑ = counted in the total.${plan?' Food rows (১৩, ১৪) and the package row start unticked. If a vendor includes groceries, tick “বাজার সহ মোট” and untick the labour row. Items added here appear in both the Decorator and Event lists.':' Optional rows and the package row start unticked. Tick the package row if a vendor gives only one total price.'}</p>
     <input class="search" data-qsearch="${g}" placeholder="🔍 Search items…" value="${esc(UI.qSearch[g]||'')}">
     <div data-table></div>
   </div>`;
@@ -1039,7 +1121,7 @@ function renderQuote(g){
       <div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${colorFor(v.name)}">${esc(initials(v.name))}</div><div style="min-width:0"><div class="nm" style="font-weight:600">${esc(v.name)}</div><div class="muted">${n} items priced${bm.wins[v.id]?` · cheapest on ${bm.wins[v.id]}`:''}</div></div></div>
       <div class="tot">${inr(t)}</div>
       <div class="muted">${v.phone?`📞 ${esc(v.phone)} · `:''}${tm.adv?`Advance ${inr(tm.adv)} · `:''}${tm.gst&&tm.gst!=='?'?`Transport/GST incl: ${esc(tm.gst)}`:'Terms not added'}${tm.dates?` · ${esc(tm.dates)}`:''}${tm.note?` · ${esc(tm.note)}`:''}${docCount('v:'+v.id)?` · 📎 ${docCount('v:'+v.id)}`:''}</div>
-      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button><button class="btn sm" data-book="${v.id}">Book</button><button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
+      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm" data-qe="${v.id}">✍️ Prices</button><button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button><button class="btn sm" data-book="${v.id}">Book</button><button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
     </div>`;}).join(''):`<div class="empty"><b>${G.icon}</b>No ${esc(G.title.toLowerCase())} vendors yet.<br><br><button class="btn" data-addv="${g}">+ Add first vendor</button></div>`;
   el.querySelector('[data-mix]').innerHTML=V.length>1&&bm.sum?`<div class="best-mix"><div><b>✨ Best mix: ${inr(bm.sum)}</b><div class="muted">If you picked the cheapest vendor for every item${ranked.length&&ranked[0].t-bm.sum>0?` · saves ${inr(ranked[0].t-bm.sum)} vs the cheapest single vendor`:''}</div></div></div>`:'';
 
@@ -1053,7 +1135,7 @@ function renderQuote(g){
     return`<details class="sec" data-key="${esc(key)}" ${open||q?'open':''}><summary><span>${esc(sec)}</span><span class="muted">${items.length} items</span></summary><div class="scroll"><table>
       <thead><tr><th class="stick">Item</th><th>☑</th>${V.map(v=>`<th class="num">${esc(v.name)}</th>`).join('')}<th></th></tr></thead><tbody>
       ${items.map(it=>{const ps=V.map(v=>+(S.quotes[v.id]||{})[it.id]||0).filter(p=>p>0);const mn=ps.length>1?Math.min(...ps):null;
-        return`<tr class="${it.skip?'off':''}"><td class="stick">${esc(it.name)}</td><td><input type="checkbox" class="chk" data-inc="${it.id}" ${it.skip?'':'checked'}></td>${V.map(v=>{const val=(S.quotes[v.id]||{})[it.id]??'';return`<td class="num ${mn!==null&&+val===mn?'best':''}"><input class="cell" type="number" inputmode="numeric" placeholder="—" value="${esc(val)}" data-q="${v.id}|${it.id}"></td>`;}).join('')}<td><button class="x" data-deli="${it.id}" title="Remove item">✕</button></td></tr>`;}).join('')}
+        return`<tr class="${it.skip?'off':''}"><td class="stick">${esc(it.name)}</td><td><input type="checkbox" class="chk" data-inc="${it.id}" ${it.skip?'':'checked'}></td>${V.map(v=>{const val=(S.quotes[v.id]||{})[it.id]??'';return`<td class="num ${mn!==null&&+val===mn?'best':''}"><input class="cell" type="text" inputmode="decimal" enterkeyhint="next" placeholder="—" value="${esc(val)}" data-q="${v.id}|${it.id}"></td>`;}).join('')}<td><button class="x" data-deli="${it.id}" title="Remove item">✕</button></td></tr>`;}).join('')}
       ${V.length?`<tr class="sumrow"><td class="stick">Subtotal</td><td></td>${secTot.map(t=>`<td class="num">${inr(t)}</td>`).join('')}<td></td></tr>`:''}
       </tbody></table></div></details>`;
   }).join('');
@@ -1314,7 +1396,7 @@ function renderQuoteView(P,o={}){
 function openVendor(vid){
   const v=S.vendors.find(x=>x.id===vid),P=quotePayload(vid);
   $('vdBody').innerHTML=`<div class="vd-scroll">${renderQuoteView(P,{close:true,vid,docs:`<div class="card"><h2>📎 Documents & media</h2><p class="hint">Photos, videos, quotation PDFs, agreements, bills — anything this vendor sends.</p>${renderDocs('v:'+v.id)}</div>`})}</div>
-    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button><button class="btn" data-book="${v.id}">✅ Book</button></div>`;
+    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn" data-qe="${v.id}">✍️ Prices</button><button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button><button class="btn" data-book="${v.id}">✅ Book</button></div>`;
   if(!$('vdlg').open)$('vdlg').showModal();
   $('vdBody').querySelector('.vd-scroll').scrollTop=0;
   hydrateDocs($('vdBody'));
@@ -1846,7 +1928,7 @@ async function notifyEv(type,o){
   }
 }
 const QN={};
-function quoteNotifyLater(vid){clearTimeout(QN[vid]);QN[vid]=setTimeout(()=>{const v=S.vendors.find(x=>x.id===vid);if(v&&vendorTotal(vid)>0)notifyEv('quote',{v});},60000);}
+function quoteNotifyLater(vid){clearTimeout(QN[vid]);QN[vid]=setTimeout(()=>{if($('dlg').open||$('vdlg').open)return quoteNotifyLater(vid);const v=S.vendors.find(x=>x.id===vid);if(v&&vendorTotal(vid)>0)notifyEv('quote',{v});},60000);}
 function renderNotify(){
   const N=S.notify,el=$('notifyCard');if(!el||!N)return;
   el.innerHTML=`<div class="head"><h2>📣 WhatsApp updates</h2><label class="evchips" style="margin:0"><label><input type="checkbox" data-nset="on" ${N.on?'checked':''}> ${N.on?'On':'Off'}</label></label></div>
@@ -1922,6 +2004,9 @@ function renderPay(){
 /* ================= EVENTS ================= */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);return;}const d=t.dataset;
+  if(d.qe)return quoteEntry(d.qe);
+  if(d.qadd)return quickPrice(d.qadd);
+  if(d.qenew!==undefined)return qeAddNew();
   if(d.openv)return openVendor(d.openv);
   if(d.vclose!==undefined)return $('vdlg').close();
   if(d.vimg)return shareQuoteImage(d.vimg);
@@ -1965,13 +2050,13 @@ document.addEventListener('change',e=>{
   if(d.sdone){const it=S.shop.items.find(x=>x.id===d.sdone);it.done=e.target.checked;if(it.done)setTimeout(()=>notifyEv('shop',{i:it}),1500);save();setTimeout(()=>{renderShop();renderHome();},0);if(it.done)toast(+it.act||+it.est?'Marked bought ✓':'Bought ✓ — add the actual price');return;}
   if(d.sf){const[id,k]=d.sf.split('|');S.shop.items.find(x=>x.id===id)[k]=e.target.value;save();setTimeout(()=>{renderShop();renderHome();},0);return;}
   if(d.inc){const it=S.items.find(x=>x.id===d.inc);it.skip=!e.target.checked;save();render();}
-  if(d.q){const[v,i]=d.q.split('|');if(typeof quoteNotifyLater==='function')quoteNotifyLater(v);(S.quotes[v]||={})[i]=e.target.value;save();const g=S.vendors.find(x=>x.id===v).group;setTimeout(()=>{renderQuote(g);renderHome();},0);}
+  if(d.q){const[v,i]=d.q.split('|');const n=parseAmt(e.target.value);if(Number.isNaN(n)){toast('Couldn’t read “'+e.target.value+'” — try 15000, 15k or 1.5L');e.target.value=(S.quotes[v]||{})[i]??'';return;}if(typeof quoteNotifyLater==='function')quoteNotifyLater(v);(S.quotes[v]||={})[i]=n;save();const g=S.vendors.find(x=>x.id===v).group;setTimeout(()=>{renderQuote(g);renderHome();},0);}
 });
 document.addEventListener('input',e=>{
   if(e.target.dataset.qsearch){const g=e.target.dataset.qsearch;UI.qSearch[g]=e.target.value;renderQuote(g);}
   if(e.target.id==='paySearch'){UI.paySearch=e.target.value;renderPay();}
 });
-$('fab').onclick=()=>{if(UI.tab==='shop')return sheetShopItem();if(UI.tab==='pay')sheetPayment();else sheetVendor(UI.qg);};
+$('fab').onclick=()=>{if(UI.tab==='shop')return sheetShopItem();if(UI.tab==='pay')sheetPayment();else quickPrice(UI.qg);};
 
 $('budget').onchange=e=>{S.budget=+e.target.value||0;save();render();toast('Budget updated');};
 function summaryText(){const T=totals();return `*${WTITLE()}* — budget summary\nSpent/committed ${inr(T.cost)} of ${inr(S.budget)}\nPaid ${inr(T.paid)} · Still to pay ${inr(T.due)}\n\n➜ View summary:\n{LINK}`;}
