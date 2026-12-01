@@ -726,7 +726,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.11.30-a</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.01-b</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -917,7 +917,15 @@ const GR=g=>S.groups.find(x=>x.id===g)||{id:g,title:'?',cat:'Misc',icon:'📝'};
 const itemsFor=g=>S.items.filter(i=>(i.g||'plan')===ikey(g));
 const allCats=()=>[...new Set([...CATS,...S.groups.map(x=>x.cat),...S.shop.lists.map(x=>x.cat)])];
 const vgItems=vid=>{const v=S.vendors.find(x=>x.id===vid);return itemsFor(v?v.group:'dec');};
-const vendorTotal=vid=>{const q=S.quotes[vid]||{};return vgItems(vid).reduce((a,it)=>a+(it.skip?0:(+q[it.id]||0)),0);};
+const isPkg=it=>it.name===PACKAGE_ITEM||it.name==='মোট দাম'||/^(full |total )?package( price| total)?$/i.test(it.name.trim());
+/* which items count in THIS vendor's total:
+   1) a package / total price, if the vendor gave one, replaces the item-by-item sum
+   2) otherwise every ticked item
+   3) if the vendor only priced unticked rows, count those so the total is never ₹0 */
+function countedIds(vid){const q=S.quotes[vid]||{},its=vgItems(vid).filter(it=>+q[it.id]>0);
+  const pk=its.filter(isPkg);if(pk.length)return new Set(pk.map(i=>i.id));
+  const on=its.filter(i=>!i.skip);return new Set((on.length?on:its).map(i=>i.id));}
+const vendorTotal=vid=>{const q=S.quotes[vid]||{},c=countedIds(vid);return vgItems(vid).reduce((a,it)=>a+(c.has(it.id)?(+q[it.id]||0):0),0);};
 const quotedCount=vid=>{const q=S.quotes[vid]||{};return vgItems(vid).filter(it=>+q[it.id]>0).length;};
 const listOf=i=>S.shop.lists.find(l=>l.id===i.list)||{};
 const shopSpentCat=c=>S.shop.items.filter(i=>i.done&&listOf(i).cat===c).reduce((a,i)=>a+(+i.act||+i.est||0),0);
@@ -989,10 +997,10 @@ function quoteEntry(vid){
   if($('vdlg').open)$('vdlg').close();
   const v=S.vendors.find(x=>x.id===vid);if(!v)return;QE=vid;
   const q=S.quotes[vid]||{},items=itemsFor(v.group),secs=[...new Set(items.map(i=>i.sec))];
-  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip?'off':''}"><span class="nm">${esc(it.name)}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><span class="eq"></span></div>`).join('')).join('');
+  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip&&!isPkg(it)?'off':''}"><span class="nm">${isPkg(it)?'📦 ':''}${esc(it.name)}${isPkg(it)?'<br><small class="muted">If filled, this becomes the vendor’s total</small>':''}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><span class="eq"></span></div>`).join('')).join('');
   openSheet(`✍️ ${esc(v.name)} — prices`,`<div class="full">
     <div class="qe-top"><input class="search" style="margin:0;flex:1" placeholder="🔍 Find item…" data-qefind><div class="tot"><small>Total</small><b data-qetot>${inr(vendorTotal(vid))}</b></div></div>
-    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted.</p>
+    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted. If the vendor gave only one total, fill the 📦 package row.</p>
     <div data-qerows>${rows||'<div class="empty">No items yet — add one below.</div>'}</div>
     <div class="qe-new"><span class="lbl">➕ Vendor quoted something not in the list? Add it here</span><input data-qenm placeholder="Item / service name" list="qeitems"><input data-qepr inputmode="decimal" placeholder="Price"><button type="button" class="btn sm" data-qenew>Add</button></div>
     <datalist id="qeitems">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist></div>`,
@@ -1130,7 +1138,7 @@ function renderQuote(g){
   const html=secs.map(sec=>{
     const items=ITEMS.filter(i=>i.sec===sec&&(!q||i.name.toLowerCase().includes(q)||sec.toLowerCase().includes(q)));
     if(!items.length)return'';
-    const secTot=V.map(v=>items.reduce((a,it)=>a+(it.skip?0:(+(S.quotes[v.id]||{})[it.id]||0)),0));
+    const secTot=V.map(v=>{const c=countedIds(v.id);return items.reduce((a,it)=>a+(c.has(it.id)?(+(S.quotes[v.id]||{})[it.id]||0):0),0);});
     const key=g+sec, open=UI.open[key]??(!sec.startsWith('১৩')&&!sec.startsWith('১৪'));
     return`<details class="sec" data-key="${esc(key)}" ${open||q?'open':''}><summary><span>${esc(sec)}</span><span class="muted">${items.length} items</span></summary><div class="scroll"><table>
       <thead><tr><th class="stick">Item</th><th>☑</th>${V.map(v=>`<th class="num">${esc(v.name)}</th>`).join('')}<th></th></tr></thead><tbody>
@@ -1351,7 +1359,7 @@ const SEC_COLORS=['#9f1d22','#d4a03a','#c2410c','#15803d','#0e7490','#7c3aed','#
 function vendorData(vid){
   const v=S.vendors.find(x=>x.id===vid),G=GR(v.group),q=S.quotes[vid]||{},tm=S.terms[vid]||{};
   const peers=S.vendors.filter(x=>x.group===v.group);
-  const items=itemsFor(v.group).filter(it=>+q[it.id]>0).map(it=>{
+  const CI=countedIds(vid);const items=itemsFor(v.group).filter(it=>+q[it.id]>0).map(it=>({...it,skip:!CI.has(it.id)})).map(it=>{
     const price=+q[it.id];const others=peers.filter(x=>x.id!==vid).map(x=>+(S.quotes[x.id]||{})[it.id]||0).filter(x=>x>0);
     const min=Math.min(price,...others);return{...it,price,cheapest:others.length>0&&price<=min,diff:price-min,compared:others.length>0};});
   const secMap=new Map();items.filter(i=>!i.skip).forEach(i=>secMap.set(i.sec,(secMap.get(i.sec)||0)+i.price));
@@ -1386,7 +1394,7 @@ function renderQuoteView(P,o={}){
     <div class="vd-main">
       ${secs.length?`<div class="card"><h2>Where the money goes</h2><p class="hint">Share of the total by section</p><div class="vd-chart"><div class="donut">${donut}</div><div class="leg">${secs.map(s=>`<div class="r"><i style="background:${s.color}"></i><span>${esc(s.name)}<span class="pc">${Math.round(s.amt/total*100)}%</span></span><b>${inr(s.amt)}</b></div>`).join('')}</div></div></div>`:''}
       ${P.cmp.length>1?`<div class="card cmp"><h2>Compared with other ${esc(P.gt.toLowerCase())}s</h2>${P.cmp.map(([n,tt,me])=>`<div class="row ${me?'me':''}"><span class="nm">${esc(n)}</span><div class="bar"><i style="width:${tt/maxT*100}%"></i></div><span>${inr(tt)}</span></div>`).join('')}</div>`:''}
-      <div class="card"><h2>Item-wise prices</h2>${P.it.length?`<div>${list}</div>`:'<div class="empty">No prices entered yet.</div>'}</div>
+      <div class="card"><div class="head"><h2>Item-wise prices</h2>${o.vid?`<button class="btn sm" data-qe="${o.vid}">✍️ ${P.it.length?'Edit prices':'Add prices'}</button>`:''}</div>${P.it.length?`<div>${list}</div>`:(o.vid?`<div class="empty">No prices entered yet.<br><br><button class="btn" data-qe="${o.vid}">✍️ Add item prices</button></div>`:'<div class="empty">No prices entered yet.</div>')}</div>
       ${o.docs||''}
       <div class="card"><div class="head"><h2>Terms</h2>${o.vid?`<button class="btn sm soft" data-terms="${o.vid}">Edit</button>`:''}</div><div class="terms-grid">
         <div><small>Advance</small><b>${t.a?inr(t.a):'—'}</b></div><div><small>Transport / GST incl.</small><b>${esc(t.g||'—')}</b></div>
