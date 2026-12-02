@@ -660,6 +660,14 @@ body.with-banner .top{min-height:300px;display:flex;flex-direction:column;justif
 body.with-banner .top>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start}
 @media(min-width:900px){body.with-banner .top{min-height:min(52vh,460px);padding-bottom:36px}body.with-banner .top>*{max-width:1200px}}
+.bn{position:relative;overflow:hidden;background:#3a0710;line-height:0}
+.bn[hidden]{display:none}
+.bn img{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;margin:0 auto}
+.bn-blur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.2) brightness(.75);transform:scale(1.1)}
+.bn::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;z-index:2;background:repeating-linear-gradient(90deg,#E8A317 0 14px,#8E0A22 14px 18px)}
+.top.has-banner{background:var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
+body.with-banner .top{min-height:0!important;padding-top:18px}
+@media(min-width:900px){body.with-banner .top{min-height:0!important;padding-top:22px;padding-bottom:30px}.bn img{max-height:min(64vh,640px)}}
 @media print{nav.bottom,.fab,.top .icon-btn,.tools,.x,.btn{display:none!important}section.tab{display:block!important}body{padding:0}}
 </style>
 </head>
@@ -676,6 +684,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
   </nav>
   <div class="tb-act" id="tbAct"></div>
 </div></div>
+<div class="bn" id="bnWrap" hidden><div class="bn-blur" id="bnBlur"></div><img id="bnImg" alt="Banner"></div>
 <header class="top" id="top">
   <div class="top-row">
     <div class="brand">
@@ -840,7 +849,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-p</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-q</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -2586,6 +2595,7 @@ function applyBrand(){
   $('logoImg').src=logo;$('favicon').href=logo;
   $('brandTitle').textContent=SVB?SVB.title:(B.title||DEFAULT_TITLE);$('brandSub').textContent=SVB?SVB.sub:(B.sub||(PLAN.id==='groom'?DEFAULT_SUB:'২৫–২৭ জানুয়ারি ২০২৭ · '+(PLAN.id==='bride'?'কনে পক্ষ':PLAN.name)));
   if(!SVB)document.title=(B.title||DEFAULT_TITLE)+' — Wedding Planner';
+  const bw=$('bnWrap');if(banner){bw.hidden=false;if($('bnImg').getAttribute('src')!==banner){$('bnImg').src=banner;$('bnBlur').style.backgroundImage=`url("${banner}")`;}}else bw.hidden=true;
   const top=$('top');if(banner){top.style.setProperty('--banner',`url("${banner}")`);top.classList.add('has-banner');}else{top.classList.remove('has-banner');top.style.removeProperty('--banner');}document.body.classList.toggle('with-banner',!!banner);
   $('bPrev').style.backgroundImage=banner?`linear-gradient(180deg,transparent,rgba(0,0,0,.55)),url("${banner}")`:'linear-gradient(135deg,#c2410c,#9f1d22)';
   $('bPrev').innerHTML=`<img src="${logo}" alt=""><b style="text-shadow:0 1px 4px rgba(0,0,0,.4)">${esc(B.title||DEFAULT_TITLE)}</b>`;
