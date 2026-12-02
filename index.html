@@ -662,7 +662,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
 @media(min-width:900px){body.with-banner .top{min-height:min(52vh,460px);padding-bottom:36px}body.with-banner .top>*{max-width:1200px}}
 .bn{position:relative;overflow:hidden;line-height:0}
 .bn[hidden]{display:none!important}
-.bn img{display:block;width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center 35%}
+.bn img{display:block;width:100%;height:auto}
 .bn-blur{display:none}
 .top.has-banner{background:var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
 body.with-banner .top{min-height:0!important;display:block;padding-top:0!important}
@@ -672,9 +672,10 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
   body.with-banner .top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;row-gap:14px;align-content:center;align-items:center;
     padding:34px max(24px,calc((100vw - 1200px)/2)) 40px!important}
   body.with-banner .top>*{max-width:none!important;margin:0!important;width:auto!important;grid-column:1}
-  body.with-banner .top>.bn{grid-column:2!important;margin:0!important;border-radius:22px;border:3px solid #E8A317;box-shadow:0 18px 40px rgba(40,4,10,.45),0 0 0 6px rgba(232,163,23,.18)}
+  body.with-banner .top>.bn{grid-column:2!important;margin:0!important;border-radius:24px;padding:8px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(246,196,83,.55);backdrop-filter:blur(10px);box-shadow:0 24px 50px -12px rgba(30,2,8,.6),inset 0 1px 0 rgba(255,255,255,.25);transform:rotate(-1.2deg);transition:transform .35s ease,box-shadow .35s ease}
+  body.with-banner .top>.bn:hover{transform:rotate(0) translateY(-4px) scale(1.015);box-shadow:0 30px 60px -12px rgba(30,2,8,.7)}
   body.with-banner .top>.bn::after{display:none}
-  .bn img{height:clamp(200px,20vw,300px);width:auto;max-width:min(46vw,540px);object-fit:cover}
+  .bn img{width:40vw;max-width:620px;height:auto;max-height:62vh;object-fit:cover;border-radius:16px}
   body.with-banner .top .brand h1{font-size:46px;line-height:1.05}
   body.with-banner .top .brand .sub{font-size:16px;margin-top:4px}
   body.with-banner .top .brand .logo{width:84px;height:84px;flex-basis:84px}
@@ -699,7 +700,11 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
 @media(min-width:900px){.bn-deco .gar{top:30px;transform:scale(.8);transform-origin:top left}.bn-deco .gar.r{transform:scale(.8) scaleX(-1);transform-origin:top right}.bn-deco .gar.l{left:6px}.bn-deco .gar.r{right:6px}}@media(min-width:900px) and (max-width:1399px){.bn-deco .gar{display:none}}@media(min-width:900px){.bn-deco .a2{right:auto;left:38%;top:auto;bottom:-170px;opacity:.10}
   body.with-banner .top{padding-top:50px!important;padding-bottom:30px!important}
   body.with-banner .brand h1{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 30px rgba(246,196,83,.25)}}
-@media(max-width:899px){.bn-deco .toran{top:auto}body.with-banner .top>.bn{margin-bottom:46px!important}.bn-deco .toran{top:var(--bnh,0px)}.bn-deco .gar{display:none}.shubho{font-size:14px;white-space:nowrap;margin-bottom:2px}.shubho::before,.shubho::after{width:22px}}
+@media(max-width:899px){body.with-banner .top{padding-top:44px!important}
+  body.with-banner .top>.bn{width:fit-content!important;margin:0 auto 16px!important;padding:5px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.06));border:1px solid rgba(246,196,83,.6);box-shadow:0 14px 30px -10px rgba(30,2,8,.6)}
+  body.with-banner .top>.bn::after{display:none}
+  .bn img{height:20vh!important;width:auto!important;max-width:calc(100vw - 48px);border-radius:14px;object-fit:cover}
+  .bn-deco .toran{top:0!important}.bn-deco .toran{top:var(--bnh,0px)}.bn-deco .gar{display:none}.shubho{font-size:14px;white-space:nowrap;margin-bottom:2px}.shubho::before,.shubho::after{width:22px}}
 .shubho{font-family:'Tiro Bangla',serif;color:#F6C453;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .shubho::before,.shubho::after{content:'';height:1px;width:38px;background:linear-gradient(90deg,transparent,#F6C453)}.shubho::after{transform:scaleX(-1)}
 
@@ -901,7 +906,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-v</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-w</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
