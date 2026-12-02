@@ -702,6 +702,33 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
 @media(max-width:899px){.bn-deco .toran{top:auto}body.with-banner .top>.bn{margin-bottom:46px!important}.bn-deco .toran{top:var(--bnh,0px)}.bn-deco .gar{display:none}.shubho{font-size:14px;white-space:nowrap;margin-bottom:2px}.shubho::before,.shubho::after{width:22px}}
 .shubho{font-family:'Tiro Bangla',serif;color:#F6C453;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .shubho::before,.shubho::after{content:'';height:1px;width:38px;background:linear-gradient(90deg,transparent,#F6C453)}.shubho::after{transform:scaleX(-1)}
+
+/* ===== header background photo (couple on the left, text on the right) ===== */
+body.with-hero .top{background:#f6e7cf var(--hero) left top/cover no-repeat!important;color:#5B0A1A;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,520px);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:24px;row-gap:12px;
+  min-height:min(50vw,620px)!important;padding:40px max(24px,calc((100vw - 1240px)/2)) 40px!important}
+body.with-hero .top::before{content:'';display:block!important;position:absolute;inset:0;z-index:0;filter:none;background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(255,246,228,.55) 62%,rgba(255,246,228,.85) 100%)!important;height:auto!important}
+body.with-hero .top::after{display:none!important}
+body.with-hero .top>*:not(.bn-deco){grid-column:2!important;max-width:none!important;width:auto!important;margin:0!important;position:relative;z-index:1}
+body.with-hero .top>.top-row{grid-row:2}body.with-hero .top>.planbar{grid-row:3}body.with-hero .top>.countdown{grid-row:4}body.with-hero .top>#svTag{grid-row:5}
+body.with-hero .top>.bn{display:none!important}
+body.with-hero .bn-deco .gar,body.with-hero .bn-deco .alp{display:none}
+body.with-hero .top .brand h1{color:#7A0C1E;text-shadow:0 1px 0 rgba(255,255,255,.6);font-size:clamp(30px,3.6vw,52px);line-height:1.05}
+body.with-hero .top .brand .sub{color:#6b2a14;font-size:16px}
+body.with-hero .shubho{color:#B8860B}body.with-hero .shubho::before,body.with-hero .shubho::after{background:linear-gradient(90deg,transparent,#B8860B)}
+body.with-hero .countdown>*{background:rgba(122,12,30,.88)!important;border-color:rgba(232,163,23,.6)!important;color:#fff!important;box-shadow:0 8px 20px rgba(91,10,26,.25)}
+body.with-hero .countdown>* *{color:#fff!important}
+body.with-hero .planbar button:not(.on),body.with-hero .planbar .chip:not(.on){background:rgba(122,12,30,.08)!important;border:1px solid rgba(122,12,30,.35)!important;color:#7A0C1E!important}
+body.with-hero .top .icon-btn{background:rgba(122,12,30,.85);border-color:rgba(232,163,23,.6)}
+@media(max-width:899px){
+  body.with-hero .top{display:block!important;min-height:0!important;padding:calc(50vw + 54px) 18px 26px!important;color:#fff;
+    background:var(--hero) center top/100% auto no-repeat,var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
+  body.with-hero .top::before{display:none!important}
+  body.with-hero .bn-deco .toran{top:50vw}
+  body.with-hero .top .brand h1{color:#fff;text-shadow:none;font-size:28px}body.with-hero .top .brand .sub{color:#fbe3c4}
+  body.with-hero .shubho{color:#F6C453}body.with-hero .shubho::before,body.with-hero .shubho::after{background:linear-gradient(90deg,transparent,#F6C453)}
+  body.with-hero .countdown>*{background:rgba(255,255,255,.12)!important}
+  body.with-hero .planbar button:not(.on),body.with-hero .planbar .chip:not(.on){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
+}
 @media print{nav.bottom,.fab,.top .icon-btn,.tools,.x,.btn{display:none!important}section.tab{display:block!important}body{padding:0}}
 </style>
 </head>
@@ -864,6 +891,8 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
         <label class="btn sm" style="cursor:pointer">🏞 Banner photo<input type="file" accept="image/*" id="upBanner" hidden></label>
         <button class="btn sm line" id="rmLogo">Remove logo</button>
         <button class="btn sm line" id="rmBanner">Remove banner</button>
+        <label class="btn sm" style="cursor:pointer">🌸 Header background<input type="file" accept="image/*" id="upHero" hidden></label>
+        <button class="btn sm line" id="rmHero">Remove header background</button>
       </div>
       <div class="fgrid">
         <label class="f full"><span>Title</span><input id="bTitle" placeholder="e.g. হারাধন ❤ ___ র বিয়ে"></label>
@@ -885,7 +914,7 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-s</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-t</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -2623,11 +2652,12 @@ const DEFAULT_LOGO='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="ht
 const DEFAULT_TITLE='বিয়ের হিসাব', DEFAULT_SUB='২৫–২৭ জানুয়ারি ২০২৭ · হানুয়া অধিকারী পাড়া';
 const REPO={logo:null,banner:null};
 function probe(src,key){const im=new Image();im.onload=()=>{REPO[key]=src;applyBrand();};im.src=src;}
-probe('logo.png','logo');probe('banner.jpg','banner');
+probe('logo.png','logo');probe('banner.jpg','banner');probe('hero.jpg','hero');
 function applyBrand(){
   const B=S.brand||{};
-  if(B.logoRef&&!B.logo)loadRef(B.logoRef);if(B.bannerRef&&!B.banner)loadRef(B.bannerRef);
-  const logo=B.logo||IMG[B.logoRef]||REPO.logo||DEFAULT_LOGO, banner=B.banner||IMG[B.bannerRef]||REPO.banner||'';
+  if(B.logoRef&&!B.logo)loadRef(B.logoRef);if(B.bannerRef&&!B.banner)loadRef(B.bannerRef);if(B.heroRef&&!B.hero)loadRef(B.heroRef);
+  const logo=B.logo||IMG[B.logoRef]||REPO.logo||DEFAULT_LOGO, banner=B.banner||IMG[B.bannerRef]||REPO.banner||'', hero=B.heroOff?'':(B.hero||IMG[B.heroRef]||REPO.hero||'');
+  {const t=$('top');if(hero){t.style.setProperty('--hero',`url("${hero}")`);}else t.style.removeProperty('--hero');document.body.classList.toggle('with-hero',!!hero);}
   $('logoImg').src=logo;$('favicon').href=logo;
   $('brandTitle').textContent=SVB?SVB.title:(B.title||DEFAULT_TITLE);$('brandSub').textContent=SVB?SVB.sub:(B.sub||(PLAN.id==='groom'?DEFAULT_SUB:'২৫–২৭ জানুয়ারি ২০২৭ · '+(PLAN.id==='bride'?'কনে পক্ষ':PLAN.name)));
   if(!SVB)document.title=(B.title||DEFAULT_TITLE)+' — Wedding Planner';
@@ -2645,6 +2675,8 @@ async function setBrandImg(key,file,max,q){
 $('upLogo').onchange=e=>setBrandImg('logo',e.target.files[0],400,.85);
 $('upBanner').onchange=e=>setBrandImg('banner',e.target.files[0],1600,.75);
 $('rmLogo').onclick=()=>{if(S.brand){delete S.brand.logo;delete S.brand.logoRef;}save();applyBrand();toast('Logo removed');};
+$('upHero').onchange=e=>{if(S.brand)delete S.brand.heroOff;setBrandImg('hero',e.target.files[0],2000,.8);};
+$('rmHero').onclick=()=>{S.brand=S.brand||{};delete S.brand.hero;delete S.brand.heroRef;S.brand.heroOff=true;save();applyBrand();toast('Header background removed');};
 $('rmBanner').onclick=()=>{if(S.brand){delete S.brand.banner;delete S.brand.bannerRef;}save();applyBrand();toast('Banner removed');};
 $('bTitle').oninput=e=>{S.brand=S.brand||{};S.brand.title=e.target.value.trim();save();applyBrand();};
 $('bSub').oninput=e=>{S.brand=S.brand||{};S.brand.sub=e.target.value.trim();save();applyBrand();};
@@ -2688,7 +2720,7 @@ function markDirty(){if(!syOn())return;SY.dirty=true;saveSync();setSyncStatus('w
 async function uploadImages(){
   for(const p of S.payments){if(p.img&&!p.imgRef){const ref=`img/${p.date||'nodate'}-${uid()}.jpg`;const r=await gh('PUT',ref,{message:'Add payment proof',content:p.img.split(',')[1]});if(!r.ok)throw new Error('image upload '+r.status);p.imgRef=ref;}}
   const B=S.brand||{};
-  for(const k of['logo','banner']){if(B[k]&&!B[k+'Ref']){const ref=`img/${k}-${uid()}.jpg`;const r=await gh('PUT',ref,{message:'Add '+k,content:B[k].split(',')[1]});if(!r.ok)throw new Error(k+' upload '+r.status);B[k+'Ref']=ref;}}
+  for(const k of['logo','banner','hero']){if(B[k]&&!B[k+'Ref']){const ref=`img/${k}-${uid()}.jpg`;const r=await gh('PUT',ref,{message:'Add '+k,content:B[k].split(',')[1]});if(!r.ok)throw new Error(k+' upload '+r.status);B[k+'Ref']=ref;}}
   saveLocal();
 }
 async function syPush(){
@@ -2720,7 +2752,7 @@ async function syPull(){
     if(SY.dirty){S=mergeVal(remote,S);}
     else{const keep={};S.payments.forEach(p=>{if(p.img&&p.imgRef)keep[p.imgRef]=p.img;});const ob=S.brand||{};
       S=remote;S.payments.forEach(p=>{if(!p.img&&keep[p.imgRef])p.img=keep[p.imgRef];});
-      if(S.brand){['logo','banner'].forEach(k=>{if(!S.brand[k]&&ob[k]&&ob[k+'Ref']===S.brand[k+'Ref'])S.brand[k]=ob[k];});}}
+      if(S.brand){['logo','banner','hero'].forEach(k=>{if(!S.brand[k]&&ob[k]&&ob[k+'Ref']===S.brand[k+'Ref'])S.brand[k]=ob[k];});}}
     migrate();SY.sha=meta.sha;syReady=true;saveLocal();saveSync();render();
     if(SY.dirty)syPush();else{SY.last=SY.last||Date.now();setSyncStatus('ok');}
   }catch(e){setSyncStatus('err',(e.message||e));}
