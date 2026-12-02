@@ -167,6 +167,30 @@ label.f input,label.f select,label.f textarea{width:100%;padding:11px 12px;borde
 label.f input:focus,label.f select:focus{outline:2px solid var(--gold);background:var(--surface)}
 .sheet .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
+.psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
+.psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
+@media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
+.seg{display:inline-flex;background:var(--surface2);border-radius:12px;padding:3px;margin:0 0 10px;gap:2px}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pgroup{border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden;background:var(--surface)}
+.pghead{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}.pghead .chev{color:var(--muted);font-size:14px;width:14px}
+.pghead .nm{font-weight:600}.pghead .meta{font-size:12px;color:var(--muted)}.pghead .amt{text-align:right;font-weight:700}.pghead .amt .muted{font-weight:400;font-size:11px}
+.pgroup.open .pghead{border-bottom:1px solid var(--line);background:var(--surface2)}
+.pgbody{padding:8px}
+.pcard{display:flex;gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin-bottom:8px}
+.pgbody .pcard{border-color:transparent;background:var(--surface2)}
+.pthumb{flex:0 0 64px;height:64px;border-radius:12px;border:0;padding:0;overflow:hidden;cursor:pointer;background:var(--surface2);display:grid;place-items:center;font-size:24px}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.pthumb.none{border:1.5px dashed var(--line);background:transparent;color:var(--muted);font-size:18px;line-height:1}.pthumb.none small{display:block;font-size:10px}
+.pmain{flex:1;min-width:0}.ptop{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pamt{font-size:18px}
+.ptag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--ink)}
+.ptag.warn{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.pnm{font-weight:600;font-size:14px;margin-top:2px}.pmeta{font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.pact{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pact .btn{padding:6px 10px}.pact .btn.soft{background:var(--surface);border:1px solid var(--line)}
+@media(max-width:520px){.pthumb{flex-basis:52px;height:52px}.pact .btn{padding:6px 8px;font-size:12.5px}.pcard{gap:10px}}
+.pdel{margin-left:auto;border:0;background:transparent;cursor:pointer;font-size:14px;opacity:.55;padding:4px;border-radius:8px}.pdel:hover{opacity:1;background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.btn.ghost-bad{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
 .plan{margin-top:4px;padding:12px;border-radius:14px;background:var(--surface2)}
 .plhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.plhead .muted{font-size:12px}
 .plgrid{display:grid;gap:6px}.plrow{display:grid;grid-template-columns:1.2fr 1fr 1.1fr 30px;gap:6px;align-items:center}
@@ -739,7 +763,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-a</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-c</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -924,7 +948,7 @@ const save=()=>{S.updatedAt=Date.now();const ok=saveLocal();if(typeof markDirty=
 saveLocal();
 
 /* ================= HELPERS ================= */
-const UI={sl:null,sf:'all',qg:'dec',tab:'home',payFilter:'All',paySearch:'',qSearch:{dec:'',evt:''},open:{}};
+const UI={sl:null,sf:'all',qg:'dec',tab:'home',payFilter:'All',paySearch:'',payView:'vendor',payOpen:{},qSearch:{dec:'',evt:''},open:{}};
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800);}
 const GR=g=>S.groups.find(x=>x.id===g)||{id:g,title:'?',cat:'Misc',icon:'📝'};
 const itemsFor=g=>S.items.filter(i=>(i.g||'plan')===ikey(g));
@@ -1138,10 +1162,20 @@ function renderHome(){
     return`<div class="item"><div class="av" style="background:var(--surface2)">${GR(g).icon}</div><div class="grow"><div class="nm">${esc(GR(g).title)}</div><div class="meta">${S.vendors.filter(v=>v.group===g).length} vendors · ${V.length?`cheapest: ${esc(V[0].name)}`:'no prices yet'}</div></div><div class="amt">${V.length?inr(V[0].t):'—'}${bm.sum&&V.length>1?`<br><span class="muted">best mix ${inr(bm.sum)}</span>`:''}</div></div>`;}).join('');
 
   const rec=[...S.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
-  $('recentList').innerHTML=rec.length?rec.map(payRow).join(''):`<div class="empty"><b>💸</b>No payments yet.</div>`;
+  $('recentList').innerHTML=rec.length?rec.map(p=>payRow(p)).join(''):`<div class="empty"><b>💸</b>No payments yet.</div>`;
 }
-function payRow(p){const b=S.bookings.find(x=>x.id===p.to);const nm=b?b.name:(p.note||p.cat);const im=imgOf(p);
-  return`<div class="item">${im?`<button class="thumbbtn" data-view="${p.id}" title="View proof"><img src="${im}" alt=""></button>`:`<div class="av" style="background:${colorFor(p.cat)}">${esc(initials(nm))}</div>`}<div class="grow"><div class="nm">${esc(nm)}</div><div class="meta">${p.img||p.imgRef?'📎 ':''}${fmtDate(p.date)} · ${esc(p.mode)}${p.by?` · ${esc(p.by)}`:''}${b&&p.note?` · ${esc(p.note)}`:''}</div></div><div class="amt">${inr(p.amt)}<br><button class="x" data-shp="${p.id}" title="Share on WhatsApp">🟢</button><button class="x" data-editpay="${p.id}" title="Edit">✎</button><button class="x" data-delpay="${p.id}" title="Delete">✕</button></div></div>`;}
+function payStage(p){const b=S.bookings.find(x=>x.id===p.to);const st=b&&p.stage&&(b.plan||[]).find(x=>x.id===p.stage);return st?st.label:'';}
+function payRow(p,o={}){const b=S.bookings.find(x=>x.id===p.to);const nm=b?b.name:(p.note||p.cat);const im=imgOf(p),pr=hasProof(p),stg=payStage(p);
+  const note=p.note&&p.note!==stg&&(b||o.inGroup)?p.note:'';
+  return`<div class="pcard">
+    ${im?`<button class="pthumb" data-view="${p.id}" title="View payment copy"><img src="${im}" alt=""></button>`:pr?`<button class="pthumb ld" data-view="${p.id}" title="View payment copy">🧾</button>`:`<button class="pthumb none" data-editpay="${p.id}" title="Add payment copy"><span>＋</span><small>copy</small></button>`}
+    <div class="pmain">
+      <div class="ptop"><b class="pamt">${inr(p.amt)}</b>${stg?`<span class="ptag">${esc(stg)}</span>`:''}${pr?'':'<span class="ptag warn">no copy</span>'}<button class="pdel" data-delpay="${p.id}" title="Delete payment">🗑</button></div>
+      ${o.inGroup?'':`<div class="pnm">${esc(nm)}</div>`}
+      <div class="pmeta">📅 ${fmtDate(p.date)} · ${esc(p.mode||'')}${p.by?` · by ${esc(p.by)}`:''}${o.inGroup||b?'':` · ${esc(p.cat)}`}</div>
+      ${note?`<div class="pmeta">📝 ${esc(note)}</div>`:''}
+      <div class="pact">${pr?`<button class="btn sm soft" data-view="${p.id}">👁 Copy</button>`:''}<button class="btn sm soft" data-editpay="${p.id}">✏️ Edit</button><button class="btn sm wa" data-shp="${p.id}">🟢 Share</button></div>
+    </div></div>`;}
 
 /* ================= QUOTES ================= */
 function renderQuotes(){
@@ -1351,6 +1385,7 @@ const waClean=t=>t.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/️/g,'').repl
 async function shareFlow(text,P,extra={}){
   toast('Preparing link…');
   const files=extra.files||[];ATT_FAIL=[];
+  const PR=(extra.proofs||[]).filter(hasProof);const proofF=[];for(const p of PR){const b=await proofBlob(p);if(b)proofF.push(new File([b],proofName(p),{type:b.type||'image/jpeg'}));}
   const {link,short}=await makeLink(P,files);
   if(files.length&&short)text=text.replace('\n\n➜',`\n📎 ${(P.att||[]).length} attachment${(P.att||[]).length===1?'':'s'} included\n\n➜`);
   const msg=waClean(text.replace('{LINK}',link));
@@ -1361,15 +1396,18 @@ async function shareFlow(text,P,extra={}){
     ${short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments included: <b>${(P.att||[]).length} of ${files.length}</b>${(P.att||[]).length?' — '+P.att.map(a=>esc(a.n)).join(', '):''}</p>`:''}
     ${ATT_FAIL.length?`<p style="margin:8px 0 0;color:var(--bad);font-size:13px">⚠️ Not included:<br>${ATT_FAIL.map(f=>`• ${esc(f.n)} — ${esc(f.why)}`).join('<br>')}</p>`:''}
     ${!short?`<p class="muted" style="margin:10px 0 0">ℹ️ Long link used — ${syOn()?`short links need a public repo named <b>${SHARE_REPO}</b> that your token can write to (see More → Short share links).`:'connect GitHub auto-save to get short links.'}</p>`:''}
+    ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
+    ${PR.length>proofF.length?`<p style="margin:6px 0 0;color:var(--bad);font-size:13px">⚠️ ${PR.length-proofF.length} payment cop${PR.length-proofF.length>1?'ies':'y'} couldn’t be loaded — open the payment on the device where it was added so it uploads.</p>`:''}
     <div class="tools" style="margin-top:12px">
       <a class="btn wa" href="${wa}" target="_blank" rel="noopener">🟢 Send on WhatsApp</a>
       <button type="button" class="btn soft" id="sfCopy">📋 Copy</button>
       ${navigator.share?'<button type="button" class="btn soft" id="sfMore">📤 Other apps</button>':''}
-      ${extra.img?'<button type="button" class="btn soft" id="sfImg">📎 Send screenshot</button>':''}
+      ${proofF.length?`<button type="button" class="btn" id="sfImg">📎 Send payment cop${proofF.length>1?'ies ('+proofF.length+')':'y'}</button>`:''}
     </div></div>`,()=>{},'Done');
   $('sfCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied');}catch(e){prompt('Copy',msg);}};
   if($('sfMore'))$('sfMore').onclick=async()=>{try{await navigator.share({text:msg});}catch(e){}};
-  if($('sfImg'))$('sfImg').onclick=async()=>{const f=await imgFile(extra.img,'payment-proof.jpg');if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){}}else{const a=document.createElement('a');a.href=extra.img;a.download='payment-proof.jpg';a.click();toast('Saved — attach it in WhatsApp');}};
+  if($('sfImg'))$('sfImg').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:proofF})){try{await navigator.share({files:proofF,text:msg});}catch(e){try{await navigator.share({files:proofF});}catch(e2){}}return;}
+    proofF.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();},i*400));toast(`Saved ${proofF.length} image${proofF.length>1?'s':''} — attach in WhatsApp`);};
 }
 
 $('shTest').onclick=async()=>{const r=$('shRes');if(!syOn()){r.textContent='Connect GitHub auto-save first.';return;}r.textContent='Testing…';SHORT_FAIL=null;
@@ -1399,7 +1437,14 @@ function paymentText(p){
 function shopText(lid){const l=S.shop.lists.find(x=>x.id===lid),it=S.shop.items.filter(i=>i.list===lid),todo=it.filter(i=>!i.done);
   return `*${l.title}* — shopping list\n${todo.length} of ${it.length} items still to buy\n\n➜ View list:\n{LINK}`;}
 function waShare(text){const w=window.open('https://wa.me/?text='+encodeURIComponent(waClean(text)),'_blank');if(!w)location.href='https://wa.me/?text='+encodeURIComponent(waClean(text));}
-async function sharePayment(pid){const p=S.payments.find(x=>x.id===pid);const im=imgOf(p);return shareFlow(paymentText(p),paymentPayload(p),{img:im,files:im?[{name:`payment-${p.date||''}.jpg`,type:'image/jpeg',kind:'image',tag:'Payment proof',get:async()=>(await fetch(im)).blob()}]:[]});}
+/* payment screenshots — works for photos added on this device or synced from another */
+async function proofBlob(p){try{if(p.img)return await (await fetch(p.img)).blob();if(p.imgRef){if(IMG[p.imgRef])return await (await fetch(IMG[p.imgRef])).blob();if(syOn()){const r=await gh('GET',p.imgRef,null,true);if(r.ok){const b=await r.blob();IMG[p.imgRef]=URL.createObjectURL(b);return b;}}}}catch(e){}return null;}
+const hasProof=p=>!!(p&&(p.img||p.imgRef));
+function proofName(p){const b=S.bookings.find(x=>x.id===p.to);const st=b&&p.stage&&(b.plan||[]).find(x=>x.id===p.stage);return `payment-${(b?b.name:p.cat||'').replace(/[^\w\u0980-\u09FF]+/g,'-').slice(0,24)}${st?'-'+st.label.replace(/\s+/g,'-'):''}-${p.date||''}-${Math.round(p.amt)}.jpg`;}
+const proofFiles=ps=>ps.filter(hasProof).map(p=>({name:proofName(p),type:'image/jpeg',kind:'image',tag:'Payment proof',get:()=>proofBlob(p)}));
+async function sharePayment(pid){const p=S.payments.find(x=>x.id===pid);return shareFlow(paymentText(p),paymentPayload(p),{proofs:[p],files:proofFiles([p])});}
+function shareBooking(bid){const b=S.bookings.find(x=>x.id===bid);const ps=S.payments.filter(p=>p.to===bid).sort((a,c)=>(a.date||'').localeCompare(c.date||''));
+  return shareFlow(bookingText(bid),bookingPayload(bid),{proofs:ps,files:[...proofFiles(ps),...shareFiles(bookOwn(b))]});}
 const shareFiles=own=>(S.files||[]).filter(f=>f.own===own).map(f=>({name:f.name,type:f.type,kind:f.kind,tag:f.tag,size:f.size,ref:f.ref,get:()=>fileBlob(f)}));
 
 /* ================= VENDOR DETAIL ================= */
@@ -1971,14 +2016,16 @@ async function notifyEv(type,o){
   const N=S.notify;if(!N||!N.on||!N.ev[type])return;
   const recs=(N.rec||[]).filter(r=>r.phone);if(!recs.length)return;
   let msg=notifyText(type,o);
-  if((type==='quote'||type==='payment'||type==='booking')&&syOn()){try{const P=type==='quote'?quotePayload(o.v.id):type==='payment'?paymentPayload(o.p):bookingPayload(o.b.id);const L=await makeLink(P,[]);if(L.short)msg+=`\n\n➜ Details: ${L.link}`;}catch(e){}}
+  if((type==='quote'||type==='payment'||type==='booking')&&syOn()){try{const P=type==='quote'?quotePayload(o.v.id):type==='payment'?paymentPayload(o.p):bookingPayload(o.b.id);const L=await makeLink(P,type==='payment'?proofFiles([o.p]):[]);if(L.short)msg+=`\n\n➜ Details: ${L.link}`;}catch(e){}}
   msg=waClean(msg);
+  let pf=null;if(type==='payment'&&hasProof(o.p)){const b=await proofBlob(o.p);if(b)pf=new File([b],proofName(o.p),{type:b.type||'image/jpeg'});}
   const manual=recs;
   if(manual.length){
     setTimeout(()=>{if($('dlg').open)return;
       openSheet('📣 Send update on WhatsApp',`<div class="full"><div style="white-space:pre-wrap;background:var(--surface2);border-radius:14px;padding:12px;font-size:14px;max-height:200px;overflow:auto">${esc(msg)}</div>
         <div class="tools" style="margin-top:12px">${manual.map(r=>`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(r.phone).replace('+','')}?text=${encodeURIComponent(msg)}" data-nlog="${esc(r.name)}">🟢 ${esc(r.name)}</a>`).join('')}</div>
-        <p class="muted" style="margin:10px 0 0">Tap each name to open WhatsApp with the message ready, then press Send.</p></div>`,()=>{},'Done');
+        ${pf?`<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><img src="${URL.createObjectURL(pf)}" style="width:56px;height:56px;object-fit:cover;border-radius:10px" alt=""><button type="button" class="btn soft" id="nfImg">📎 Send payment copy</button></div>`:''}<p class="muted" style="margin:10px 0 0">Tap each name to open WhatsApp with the message ready, then press Send.${pf?' The payment copy is inside the Details link; use 📎 to also send it as a photo.':''}</p></div>`,()=>{},'Done');
+      if(pf&&$('nfImg'))$('nfImg').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[pf]})){try{await navigator.share({files:[pf],text:msg});}catch(e){try{await navigator.share({files:[pf]});}catch(e2){}}}else{const a=document.createElement('a');a.href=URL.createObjectURL(pf);a.download=pf.name;a.click();toast('Saved — attach it in WhatsApp');}};
       $('sheet').querySelectorAll('[data-nlog]').forEach(a=>a.addEventListener('click',()=>logNoti(msg,'tap → '+a.dataset.nlog)));
     },300);
   }
@@ -2054,12 +2101,26 @@ function renderPay(){
   $('payChips').innerHTML=cats.map(c=>`<button class="chip ${c===UI.payFilter?'on':''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   const s=UI.paySearch.toLowerCase();
   const list=[...S.payments].filter(p=>UI.payFilter==='All'||(UI.payFilter==='📎 With proof'?!!(p.img||p.imgRef):UI.payFilter==='⚠️ No proof'?!(p.img||p.imgRef):p.cat===UI.payFilter)).filter(p=>{if(!s)return true;const b=S.bookings.find(x=>x.id===p.to);return[b?.name,p.note,p.by,p.cat,p.mode].join(' ').toLowerCase().includes(s);}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const tot=list.reduce((a,p)=>a+p.amt,0);
-  $('payList').innerHTML=list.length?list.map(payRow).join('')+`<div class="item" style="background:var(--surface2)"><div class="grow"><b>Total${UI.payFilter!=='All'?` · ${esc(UI.payFilter)}`:''}</b></div><div class="amt">${inr(tot)}</div></div>`:`<div class="empty"><b>🧾</b>No payments found.</div>`;
+  const tot=list.reduce((a,p)=>a+p.amt,0),nCopy=list.filter(hasProof).length,mon=new Date().toISOString().slice(0,7),thisM=list.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+p.amt,0);
+  const sum=`<div class="psum"><div><small>Paid${UI.payFilter!=='All'?' · '+esc(UI.payFilter):''}</small><b>${inr(tot)}</b></div><div><small>Payments</small><b>${list.length}</b></div><div><small>This month</small><b>${inr(thisM)}</b></div><div><small>With copy</small><b class="${nCopy<list.length?'neg':''}">${nCopy}/${list.length}</b></div></div>
+    <div class="seg">${[['vendor','By vendor'],['date','By date'],['month','By month']].map(([k,t])=>`<button class="${UI.payView===k?'on':''}" data-pview="${k}">${t}</button>`).join('')}</div>`;
+  let body='';
+  if(!list.length)body=`<div class="empty"><b>🧾</b>No payments found.</div>`;
+  else if(UI.payView==='date')body=list.map(p=>payRow(p)).join('');
+  else{const G=new Map();list.forEach(p=>{let k,t,sub='',bk=null;
+      if(UI.payView==='month'){k=(p.date||'').slice(0,7)||'—';t=k==='—'?'No date':new Date(k+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});}
+      else{bk=S.bookings.find(x=>x.id===p.to);k=bk?'b'+bk.id:'c'+p.cat;t=bk?bk.name:p.cat+' (no booking)';}
+      if(!G.has(k))G.set(k,{t,bk,ps:[]});G.get(k).ps.push(p);});
+    body=[...G.entries()].map(([k,g])=>{const gt=g.ps.reduce((a,p)=>a+p.amt,0),open=UI.payOpen[k]!==false,bk=g.bk;
+      const sub=bk?`${inr(paidFor(bk.id))} of ${inr(bk.amt)} paid${bk.amt-paidFor(bk.id)>0?` · <span class="neg">${inr(bk.amt-paidFor(bk.id))} left</span>`:' · ✓ fully paid'}`:`${g.ps.length} payment${g.ps.length>1?'s':''}`;
+      return`<div class="pgroup ${open?'open':''}"><div class="pghead" data-pgrp="${esc(k)}"><div class="av" style="background:${colorFor(bk?bk.cat:g.t)}">${UI.payView==='month'?'🗓':esc(initials(bk?bk.name:g.ps[0].cat))}</div><div class="grow"><div class="nm">${esc(g.t)}</div><div class="meta">${sub}</div></div><div class="amt">${inr(gt)}<div class="muted">${g.ps.length} payment${g.ps.length>1?'s':''}</div></div><span class="chev">${open?'▾':'▸'}</span></div>
+        ${open?`<div class="pgbody">${g.ps.map(p=>payRow(p,{inGroup:UI.payView==='vendor'})).join('')}${bk?`<div class="tools" style="padding:4px 2px 2px"><button class="btn sm wa" data-shb="${bk.id}">🟢 Share ${g.ps.length>1?'all '+g.ps.length+' payments':'payment'}</button>${bk.amt-paidFor(bk.id)>0?`<button class="btn sm" data-pay="${bk.id}">+ Pay</button>`:''}</div>`:''}</div>`:''}</div>`;}).join('');}
+  $('payList').innerHTML=sum+body;
 }
 
 /* ================= EVENTS ================= */
 document.addEventListener('click',e=>{
+  const pg=e.target.closest('[data-pgrp]');if(pg&&!e.target.closest('button,a')){UI.payOpen[pg.dataset.pgrp]=!pg.parentElement.classList.contains('open');renderPay();return;}
   const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);return;}const d=t.dataset;
   if(d.qe)return quoteEntry(d.qe);
   if(d.qadd)return quickPrice(d.qadd);
@@ -2093,12 +2154,13 @@ document.addEventListener('click',e=>{
   if(d.editbook)return sheetBooking({},d.editbook);
   if(d.delbook){const id=d.delbook;return ask('Remove this booking? Its payments stay in the history.').then(()=>{S.bookings=S.bookings.filter(b=>b.id!==id);S.payments.forEach(p=>{if(p.to===id)p.to='';});save();render();});}
   if(d.editpay)return sheetPayment('',d.editpay);
-  if(d.delpay){const id=d.delpay;return ask('Delete this payment?').then(()=>{S.payments=S.payments.filter(p=>p.id!==id);save();render();toast('Deleted');});}
+  if(d.delpay){const id=d.delpay,pp=S.payments.find(x=>x.id===id);return ask(`Delete payment of ${inr(pp?pp.amt:0)}${pp&&pp.date?' on '+fmtDate(pp.date):''}?`).then(()=>{S.payments=S.payments.filter(p=>p.id!==id);save();render();toast('Deleted');});}
   if(d.chip){UI.payFilter=d.chip;renderPay();}
+  if(d.pview){UI.payView=d.pview;renderPay();return;}
   if(d.view)return viewProof(d.view);
   if(d.shv)return shareFlow(quoteText(d.shv),quotePayload(d.shv),{files:shareFiles('v:'+d.shv)});
   if(d.shq)return shareFlow(compareText(d.shq),comparePayload(d.shq));
-  if(d.shb){const b=S.bookings.find(x=>x.id===d.shb);return shareFlow(bookingText(d.shb),bookingPayload(d.shb),{files:shareFiles(bookOwn(b))});}
+  if(d.shb)return shareBooking(d.shb);
   if(d.shs)return shareFlow(shopText(d.shs),shopPayload(d.shs));
   if(d.shp)return sharePayment(d.shp);
   if(d.sl){UI.sl=d.sl;renderShop();return;}
