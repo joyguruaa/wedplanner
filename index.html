@@ -190,6 +190,9 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .bk-sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
 .bk-open{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px}
 .item.flash{animation:flash 1.6s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:none}}
+.tix-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}.tix-bar .muted{font-size:12px;flex-basis:100%}
+.btn.tix{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-color:transparent}
+.ptag.tk{background:color-mix(in srgb,#2563eb 15%,transparent);color:#1d4ed8}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -787,7 +790,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-f</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-h</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -976,7 +979,12 @@ const UI={sl:null,sf:'all',qg:'dec',tab:'home',payFilter:'All',paySearch:'',payV
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800);}
 const GR=g=>S.groups.find(x=>x.id===g)||{id:g,title:'?',cat:'Misc',icon:'📝'};
 const itemsFor=g=>S.items.filter(i=>(i.g||'plan')===ikey(g));
-const allCats=()=>[...new Set([...CATS,...S.groups.map(x=>x.cat),...S.shop.lists.map(x=>x.cat)])];
+const allCats=()=>[...new Set([...CATS,...(S.cats||[]),...S.groups.map(x=>x.cat),...S.shop.lists.map(x=>x.cat),...S.payments.map(x=>x.cat),...S.bookings.map(x=>x.cat)].filter(Boolean))];
+function catField(val,label='Category'){return`<label class="f"><span>${label}</span><select name="cat" data-catsel>${[...allCats().map(c=>`<option ${c===val?'selected':''}>${esc(c)}</option>`),'<option value="__new">➕ New category…</option>'].join('')}</select></label><label class="f" data-catnew style="display:none"><span>New category name</span><input name="catnew" placeholder="e.g. Tickets, Hotel, Tent"></label>`;}
+function catOf(d){if(d.cat!=='__new')return d.cat;const n=(d.catnew||'').trim();if(!n)return'';if(!allCats().includes(n))(S.cats||=[]).push(n);return n;}
+const pFiles=p=>(S.files||[]).filter(f=>f.own==='p:'+p.id);
+const hasAny=p=>hasProof(p)||pFiles(p).length>0;
+const payName=p=>{const b=S.bookings.find(x=>x.id===p.to);return p.title||(b?b.name:(p.note||p.cat));};
 const vgItems=vid=>{const v=S.vendors.find(x=>x.id===vid);return itemsFor(v?v.group:'dec');};
 const isPkg=it=>it.name===PACKAGE_ITEM||it.name==='মোট দাম'||/^(full |total )?package( price| total)?$/i.test(it.name.trim());
 /* which items count in THIS vendor's total:
@@ -1126,9 +1134,10 @@ $('sheet').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.qefind!==undefined){const f=t.value.toLowerCase();$('sheet').querySelectorAll('.qe-row').forEach(r=>r.style.display=!f||r.querySelector('.nm').textContent.toLowerCase().includes(f)?'':'none');$('sheet').querySelectorAll('.qe-sec').forEach(h=>{let n=h.nextElementSibling,any=false;while(n&&n.classList.contains('qe-row')){if(n.style.display!=='none')any=true;n=n.nextElementSibling;}h.style.display=any?'':'none';});}
   if(t.name==='price'){const n=parseAmt(t.value),o=$('sheet').querySelector('[data-qpeq]');if(o)o.textContent=Number.isNaN(n)?'Couldn’t read that':(n!==''&&String(n)!==t.value.trim()?'= '+inr(n):'');}
   if(t.name&&(t.name==='amt'||t.name.startsWith('pl_a')))plSum();
+  if(t.dataset&&t.dataset.catsel!==undefined){const w=t.closest('.fgrid').querySelector('[data-catnew]');if(w){w.style.display=t.value==='__new'?'':'none';if(t.value==='__new')w.querySelector('input').focus();}}
   if(t.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=t.value==='__new'?'':'none';}
 });
-$('sheet').addEventListener('change',e=>{if(e.target.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=e.target.value==='__new'?'':'none';}});
+$('sheet').addEventListener('change',e=>{if(e.target.dataset.catsel!==undefined){const w=e.target.closest('.fgrid').querySelector('[data-catnew]');if(w){w.style.display=e.target.value==='__new'?'':'none';if(e.target.value==='__new')w.querySelector('input').focus();}}if(e.target.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=e.target.value==='__new'?'':'none';}});
 $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
   if(t.dataset.qi){e.preventDefault();const all=[...$('sheet').querySelectorAll('[data-qi]')].filter(x=>x.closest('.qe-row').style.display!=='none');const nx=all[all.indexOf(t)+1];if(nx)nx.focus();else t.blur();}
   else if(t.dataset.qenm!==undefined){e.preventDefault();$('sheet').querySelector('[data-qepr]').focus();}
@@ -1159,7 +1168,7 @@ function planRows(plan){const P=plan&&plan.length?plan:[{label:'Advance'},{label
 function planRow(k,x={}){return`<div class="plrow"><input name="pl_l${k}" value="${esc(x.label||'')}" placeholder="Step name"><input name="pl_a${k}" value="${esc(x.amt||'')}" inputmode="decimal" placeholder="₹ amount"><input name="pl_d${k}" type="date" value="${esc(x.due||'')}"><button type="button" class="x" data-pldel title="Remove step">✕</button>${x.id?`<input type="hidden" name="pl_i${k}" value="${esc(x.id)}">`:''}</div>`;}
 function sheetBooking(pre={},editId=null){const b=editId?S.bookings.find(x=>x.id===editId):pre;
   const plan=b.plan&&b.plan.length?b.plan:(pre.adv?[{label:'Advance',amt:pre.adv},{label:'1st payment'},{label:'Final payment'}]:null);
-  openSheet(editId?'Edit booking':'New booking',field('name','Vendor / purpose','text',b.name||'',{full:1,req:1,ph:'e.g. Photographer – Rahul Studio'})+field('cat','Category','select',b.cat||'Misc',{options:allCats()})+`<label class="f"><span>Agreed amount</span><input name="amt" inputmode="decimal" required value="${esc(b.amt||'')}" placeholder="e.g. 1.5L"></label>`+field('phone','Phone','tel',b.phone||'')+field('due','Final balance due by','date',b.due||'')+field('note','Note','text',b.note||'',{full:1})+
+  openSheet(editId?'Edit booking':'New booking',field('name','Vendor / purpose','text',b.name||'',{full:1,req:1,ph:'e.g. Photographer – Rahul Studio'})+catField(b.cat||'Misc')+`<label class="f"><span>Agreed amount</span><input name="amt" inputmode="decimal" required value="${esc(b.amt||'')}" placeholder="e.g. 1.5L"></label>`+field('phone','Phone','tel',b.phone||'')+field('due','Final balance due by','date',b.due||'')+field('note','Note','text',b.note||'',{full:1})+
    `<div class="full pbox"><div class="plhead"><b>💳 Payment plan</b><span class="muted">optional — leave blank for a single payment</span></div><div class="plgrid" data-plgrid>${planRows(plan)}</div><div class="plfoot"><button type="button" class="btn sm soft" data-pladd>+ Add step</button><span class="muted" data-plsum></span></div><p class="hint" style="margin:6px 0 0">Leave the last step's amount blank to use whatever is left of the agreed amount.</p></div>`,
   d=>{const amt=parseAmt(d.amt);if(Number.isNaN(amt)||!amt){toast('Agreed amount: type 150000, 1.5L…');return false;}
     const rows=[];Object.keys(d).filter(k=>/^pl_l\d+$/.test(k)).forEach(k=>{const n=k.slice(4);const label=(d['pl_l'+n]||'').trim(),a=parseAmt(d['pl_a'+n]||'');if(Number.isNaN(a)){rows.bad=label||'a step';return;}if(!label&&!a)return;rows.push({id:d['pl_i'+n]||uid(),label:label||'Payment',amt:a||0,due:d['pl_d'+n]||''});});
@@ -1168,7 +1177,7 @@ function sheetBooking(pre={},editId=null){const b=editId?S.bookings.find(x=>x.id
     if(plan.length){const set=plan.slice(0,-1).reduce((a,x)=>a+x.amt,0),last=plan[plan.length-1];if(!last.amt)last.amt=Math.max(0,amt-set);plan=plan.filter(x=>x.amt>0);
       const sum=plan.reduce((a,x)=>a+x.amt,0);if(sum>amt+0.5){toast(`Steps add up to ${inr(sum)} — more than the agreed ${inr(amt)}`);return false;}
       if(plan.length===1&&plan[0].amt===amt&&!plan[0].due)plan=[];}
-    const o={name:d.name.trim(),cat:d.cat,amt,phone:d.phone.trim(),due:d.due,note:d.note,plan};if(!editId&&pre.vid)o.vid=pre.vid;
+    const cat=catOf(d);if(!cat){toast('Type the new category name');return false;}const o={name:d.name.trim(),cat,amt,phone:d.phone.trim(),due:d.due,note:d.note,plan};if(!editId&&pre.vid)o.vid=pre.vid;
     if(editId){const ov=b.vid&&S.vendors.find(x=>x.id===b.vid);Object.assign(b,o);if(ov&&ov.name!==o.name)ov.name=o.name;}else{const nb={id:uid(),...o};S.bookings.push(nb);setTimeout(()=>notifyEv('booking',{b:nb}),0);}save();render();toast(editId?'Booking updated':'Booking added');});
   plSum();}
 function plSum(){const g=$('sheet').querySelector('[data-plgrid]');if(!g)return;const amt=parseAmt($('sheet').querySelector('[name=amt]').value)||0;
@@ -1176,10 +1185,20 @@ function plSum(){const g=$('sheet').querySelector('[data-plgrid]');if(!g)return;
   let m='';if(set){m=`Steps: <b>${inr(set)}</b>`;if(amt){if(set>amt)m+=` · <span class="neg">${inr(set-amt)} more than agreed</span>`;else if(set===amt)m+=' · ✓ matches agreed';else m+=lastBlank?` · last step will be ${inr(amt-set)}`:` · ${inr(amt-set)} not planned yet`;}}
   $('sheet').querySelector('[data-plsum]').innerHTML=m;}
 function sheetPayment(toId='',editId=null,opts={}){const p=editId?S.payments.find(x=>x.id===editId):{date:today(),to:toId,mode:'UPI'};const shownImg=imgOf(p);
+  const pid=editId||uid();let saved=false;
   const bk=S.bookings.find(b=>b.id===(p.to||toId));const STG=bk?stagesOf(bk):[];const preSt=p.stage||(editId?'':(opts.stage||((STG.find(x=>!x.done)||{}).id||'')));const preStO=STG.find(x=>x.id===preSt);
-  openSheet(editId?'Edit payment':'Record payment',field('amt','Amount (₹)','number',p.amt||(preStO&&preStO.left?preStO.left:(bk?Math.max(0,bk.amt-paidFor(bk.id)):'')),{req:1})+field('date','Date','date',p.date||today())+field('to','Paid to','select',p.to||toId,{full:1,options:[{v:'',t:'— Other (no booking) —'},...S.bookings.map(b=>({v:b.id,t:`${b.name} (due ${inr(Math.max(0,b.amt-paidFor(b.id)))})`}))]})+(STG.length?field('stage','Which step is this?','select',preSt,{full:1,options:[...STG.map(x=>({v:x.id,t:`${x.label} — ${inr(x.amt)}${x.done?' ✓ paid':x.paid?` (${inr(x.left)} left)`:''}${x.due?' · by '+fmtDate(x.due):''}`})),{v:'',t:'— Not a planned step / auto —'}]}):'')+field('cat','Category (if no booking)','select',p.cat||'Misc',{options:allCats()})+field('mode','Mode','select',p.mode||'UPI',{options:MODES})+field('by','Paid by','text',p.by||'',{ph:'Who paid'})+field('note','Note','text',p.note||'',{full:1,ph:'advance, groceries, saree…'})+proofField(shownImg),
-  d=>{const b=S.bookings.find(x=>x.id===d.to);const o={date:d.date,to:d.to,cat:b?b.cat:d.cat,amt:+d.amt||0,mode:d.mode,by:d.by.trim(),note:d.note.trim(),stage:(b&&d.stage&&(b.plan||[]).some(x=>x.id===d.stage))?d.stage:''};if(o.stage&&!o.note)o.note=(b.plan.find(x=>x.id===o.stage)||{}).label||'';if((d.img||'')===shownImg){o.img=p.img||'';o.imgRef=p.imgRef||'';}else{o.img=d.img||'';o.imgRef='';}if(!o.amt){toast('Enter amount');return false;}
-    if(editId)Object.assign(p,o);else{const np={id:uid(),...o};S.payments.push(np);setTimeout(()=>notifyEv('payment',{p:np}),0);}if(!save()){if(!editId)S.payments.pop();return false;}render();toast('Payment saved ✓');});}
+  openSheet(editId?'Edit payment':'Record payment',
+    field('title','Paid for (name)','text',p.title||'',{full:1,ph:'e.g. Train tickets for guests (up & down)'})+
+    field('amt','Amount (₹)','number',p.amt||(preStO&&preStO.left?preStO.left:(bk?Math.max(0,bk.amt-paidFor(bk.id)):'')),{req:1})+field('date','Date','date',p.date||today())+
+    field('to','Paid to (booking)','select',p.to||toId,{full:1,options:[{v:'',t:'— Other (no booking) —'},...S.bookings.map(b=>({v:b.id,t:`${b.name} (due ${inr(Math.max(0,b.amt-paidFor(b.id)))})`}))]})+
+    (STG.length?field('stage','Which step is this?','select',preSt,{full:1,options:[...STG.map(x=>({v:x.id,t:`${x.label} — ${inr(x.amt)}${x.done?' ✓ paid':x.paid?` (${inr(x.left)} left)`:''}${x.due?' · by '+fmtDate(x.due):''}`})),{v:'',t:'— Not a planned step / auto —'}]}):'')+
+    catField(p.cat||'Misc','Category (if no booking)')+field('mode','Mode','select',p.mode||'UPI',{options:MODES})+field('by','Paid by','text',p.by||'',{ph:'Who paid'})+field('note','Note','text',p.note||'',{full:1,ph:'advance, groceries, saree…'})+proofField(shownImg)+
+    `<div class="full"><label class="f"><span>Tickets & more attachments (add as many as you like)</span></label><div class="tix-bar"><label class="btn tix" style="cursor:pointer">🎫 Upload tickets<input type="file" multiple hidden data-upown="p:${pid}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label><label class="btn soft" style="cursor:pointer">📸 Photo of ticket<input type="file" hidden data-upown="p:${pid}" data-uptag="Ticket" accept="image/*" capture="environment"></label><span class="muted">Train / bus / flight tickets — PDF or photo. Bills & receipts go below.</span></div>${renderDocs('p:'+pid)}</div>`,
+  d=>{const b=S.bookings.find(x=>x.id===d.to);const cat=b?b.cat:catOf(d);if(!b&&!cat){toast('Type the new category name');return false;}
+    const o={title:(d.title||'').trim(),date:d.date,to:d.to,cat,amt:+d.amt||0,mode:d.mode,by:d.by.trim(),note:d.note.trim(),stage:(b&&d.stage&&(b.plan||[]).some(x=>x.id===d.stage))?d.stage:''};if(o.stage&&!o.note)o.note=(b.plan.find(x=>x.id===o.stage)||{}).label||'';if((d.img||'')===shownImg){o.img=p.img||'';o.imgRef=p.imgRef||'';}else{o.img=d.img||'';o.imgRef='';}if(!o.amt){toast('Enter amount');return false;}
+    if(editId)Object.assign(p,o);else{const np={id:pid,...o};S.payments.push(np);setTimeout(()=>notifyEv('payment',{p:np}),0);}if(!save()){if(!editId)S.payments.pop();return false;}saved=true;render();toast('Payment saved ✓');});
+  hydrateDocs($('sheet'));
+  if(!editId)$('dlg').addEventListener('close',()=>{if(!saved&&(S.files||[]).some(f=>f.own==='p:'+pid)){S.files=S.files.filter(f=>f.own!=='p:'+pid);save();}},{once:true});}
 function sheetItem(g){const secs=[...new Set(itemsFor(g).map(i=>i.sec))];
   openSheet('Add item',`<datalist id="secs">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`+field('name','Item name','text','',{full:1,req:1})+field('sec','Section','text','অন্যান্য',{full:1,list:'secs'}),
   d=>{const it={id:uid(),name:d.name.trim(),sec:d.sec.trim()||'অন্যান্য',skip:false};if(ikey(g)!=='plan')it.g=g;S.items.push(it);save();render();toast(ikey(g)==='plan'?'Item added to Decorator & Event lists':'Item added');});}
@@ -1233,16 +1252,16 @@ function renderHome(){
   $('recentList').innerHTML=rec.length?rec.map(p=>payRow(p)).join(''):`<div class="empty"><b>💸</b>No payments yet.</div>`;
 }
 function payStage(p){const b=S.bookings.find(x=>x.id===p.to);const st=b&&p.stage&&(b.plan||[]).find(x=>x.id===p.stage);return st?st.label:'';}
-function payRow(p,o={}){const b=S.bookings.find(x=>x.id===p.to);const nm=b?b.name:(p.note||p.cat);const im=imgOf(p),pr=hasProof(p),stg=payStage(p);
+function payRow(p,o={}){const b=S.bookings.find(x=>x.id===p.to);const nm=payName(p);const im=imgOf(p),pr=hasProof(p),stg=payStage(p),nf=pFiles(p).length,any=pr||nf;
   const note=p.note&&p.note!==stg&&(b||o.inGroup)?p.note:'';
   return`<div class="pcard">
-    ${im?`<button class="pthumb" data-view="${p.id}" title="View payment copy"><img src="${im}" alt=""></button>`:pr?`<button class="pthumb ld" data-view="${p.id}" title="View payment copy">🧾</button>`:`<button class="pthumb none" data-editpay="${p.id}" title="Add payment copy"><span>＋</span><small>copy</small></button>`}
+    ${im?`<button class="pthumb" data-view="${p.id}" title="View payment copy"><img src="${im}" alt=""></button>`:pr?`<button class="pthumb ld" data-view="${p.id}" title="View payment copy">🧾</button>`:nf?`<button class="pthumb ld" data-pdocs="${p.id}" title="Attachments">📎<small style="font-size:11px">${nf}</small></button>`:`<button class="pthumb none" data-editpay="${p.id}" title="Add payment copy"><span>＋</span><small>copy</small></button>`}
     <div class="pmain">
-      <div class="ptop"><b class="pamt">${inr(p.amt)}</b>${stg?`<span class="ptag">${esc(stg)}</span>`:''}${pr?'':'<span class="ptag warn">no copy</span>'}<button class="pdel" data-delpay="${p.id}" title="Delete payment">🗑</button></div>
-      ${o.inGroup?'':`<div class="pnm">${esc(nm)}</div>`}
+      <div class="ptop"><b class="pamt">${inr(p.amt)}</b>${stg?`<span class="ptag">${esc(stg)}</span>`:''}${(()=>{const tk=pFiles(p).filter(f=>f.tag==='Ticket').length,ot=nf-tk;return (tk?`<span class="ptag tk">🎫 ${tk} ticket${tk>1?'s':''}</span>`:'')+(ot?`<span class="ptag">📎 +${ot}</span>`:'');})()}${any?'':'<span class="ptag warn">no copy</span>'}<button class="pdel" data-delpay="${p.id}" title="Delete payment">🗑</button></div>
+      ${o.inGroup&&!p.title?'':`<div class="pnm">${esc(nm)}</div>`}
       <div class="pmeta">📅 ${fmtDate(p.date)} · ${esc(p.mode||'')}${p.by?` · by ${esc(p.by)}`:''}${o.inGroup||b?'':` · ${esc(p.cat)}`}</div>
       ${note?`<div class="pmeta">📝 ${esc(note)}</div>`:''}
-      <div class="pact">${pr?`<button class="btn sm soft" data-view="${p.id}">👁 Copy</button>`:''}<button class="btn sm soft" data-editpay="${p.id}">✏️ Edit</button><button class="btn sm wa" data-shp="${p.id}">🟢 Share</button></div>
+      <div class="pact">${pr?`<button class="btn sm soft" data-view="${p.id}">👁 Copy</button>`:''}${nf?`<button class="btn sm soft" data-pdocs="${p.id}">${pFiles(p).some(f=>f.tag==='Ticket')?'🎫 Tickets':'📎 Files'} (${nf})</button>`:`<label class="btn sm soft" style="cursor:pointer">🎫 Add ticket<input type="file" multiple hidden data-upown="p:${p.id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label>`}<button class="btn sm soft" data-editpay="${p.id}">✏️ Edit</button><button class="btn sm wa" data-shp="${p.id}">🟢 Share</button></div>
     </div></div>`;}
 
 /* ================= QUOTES ================= */
@@ -1334,7 +1353,7 @@ function comparePayload(g){const G=GR(g);const V=S.vendors.filter(v=>v.group===g
 function bookingPayload(bid){const b=S.bookings.find(x=>x.id===bid);const ps=S.payments.filter(p=>p.to===bid).sort((a,c)=>(a.date||'').localeCompare(c.date||''));
   return{t:'b',T:WTITLE(),n:b.name,c:b.cat,ph:b.phone||'',amt:b.amt,pd:paidFor(bid),due:bDue(b),st:stagesOf(b).map(x=>[x.label,x.amt,x.paid,x.due||'']),no:b.note||'',ps:ps.map(p=>[p.date,p.amt,p.mode,p.by||'',p.note||'']),dt:Date.now()};}
 function paymentPayload(p){const b=S.bookings.find(x=>x.id===p.to);
-  return{t:'p',T:WTITLE(),to:b?b.name:(p.note||p.cat),c:p.cat,amt:p.amt,d:p.date,m:p.mode,by:p.by||'',no:b?p.note||'':'',b:b?[b.amt,paidFor(b.id)]:null,pf:!!(p.img||p.imgRef),dt:Date.now()};}
+  return{t:'p',T:WTITLE(),to:payName(p),c:p.cat,amt:p.amt,d:p.date,m:p.mode,by:p.by||'',no:b?p.note||'':'',b:b?[b.amt,paidFor(b.id)]:null,pf:hasAny(p),dt:Date.now()};}
 function shopPayload(lid){const l=S.shop.lists.find(x=>x.id===lid);const it=S.shop.items.filter(i=>i.list===lid);
   return{t:'s',T:WTITLE(),n:l.title,i:l.icon,it:it.map(i=>[i.name,i.qty||'',+i.est||0,+i.act||0,i.done?1:0,i.shop||'',i.by||'']),dt:Date.now()};}
 function summaryPayload(){const T=totals();const dues=S.bookings.map(b=>({b,bal:b.amt-paidFor(b.id)})).filter(o=>o.bal>0);
@@ -1458,6 +1477,7 @@ async function shareFlow(text,P,extra={}){
   toast('Preparing link…');
   const files=extra.files||[];ATT_FAIL=[];
   const PR=(extra.proofs||[]).filter(hasProof);const proofF=[];for(const p of PR){const b=await proofBlob(p);if(b)proofF.push(new File([b],proofName(p),{type:b.type||'image/jpeg'}));}
+  let extraN=0;for(const p of (extra.proofs||[])){for(const f of pFiles(p)){if(f.kind!=='image')continue;extraN++;try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:b.type||f.type}));}catch(e){}}}
   const {link,short}=await makeLink(P,files);
   if(files.length&&short)text=text.replace('\n\n➜',`\n📎 ${(P.att||[]).length} attachment${(P.att||[]).length===1?'':'s'} included\n\n➜`);
   const msg=waClean(text.replace('{LINK}',link));
@@ -1469,7 +1489,7 @@ async function shareFlow(text,P,extra={}){
     ${ATT_FAIL.length?`<p style="margin:8px 0 0;color:var(--bad);font-size:13px">⚠️ Not included:<br>${ATT_FAIL.map(f=>`• ${esc(f.n)} — ${esc(f.why)}`).join('<br>')}</p>`:''}
     ${!short?`<p class="muted" style="margin:10px 0 0">ℹ️ Long link used — ${syOn()?`short links need a public repo named <b>${SHARE_REPO}</b> that your token can write to (see More → Short share links).`:'connect GitHub auto-save to get short links.'}</p>`:''}
     ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
-    ${PR.length>proofF.length?`<p style="margin:6px 0 0;color:var(--bad);font-size:13px">⚠️ ${PR.length-proofF.length} payment cop${PR.length-proofF.length>1?'ies':'y'} couldn’t be loaded — open the payment on the device where it was added so it uploads.</p>`:''}
+    ${PR.length+extraN>proofF.length?`<p style="margin:6px 0 0;color:var(--bad);font-size:13px">⚠️ ${PR.length+extraN-proofF.length} payment cop${PR.length+extraN-proofF.length>1?'ies':'y'} couldn’t be loaded — open the payment on the device where it was added so it uploads.</p>`:''}
     <div class="tools" style="margin-top:12px">
       <a class="btn wa" href="${wa}" target="_blank" rel="noopener">🟢 Send on WhatsApp</a>
       <button type="button" class="btn soft" id="sfCopy">📋 Copy</button>
@@ -1504,7 +1524,7 @@ function bookingText(bid){
 }
 function paymentText(p){
   const b=S.bookings.find(x=>x.id===p.to);
-  return `*Payment made — ${inr(p.amt)}*\nTo ${b?b.name:(p.note||p.cat)} · ${fmtDate(p.date)} · ${p.mode}${b?`\nBalance left: ${inr(Math.max(0,b.amt-paidFor(b.id)))}`:''}\n\n➜ View receipt:\n{LINK}`;
+  return `*Payment made — ${inr(p.amt)}*\nTo ${payName(p)}${p.title&&b?' ('+b.name+')':''} · ${fmtDate(p.date)} · ${p.mode}${b?`\nBalance left: ${inr(Math.max(0,b.amt-paidFor(b.id)))}`:''}\n\n➜ View receipt:\n{LINK}`;
 }
 function shopText(lid){const l=S.shop.lists.find(x=>x.id===lid),it=S.shop.items.filter(i=>i.list===lid),todo=it.filter(i=>!i.done);
   return `*${l.title}* — shopping list\n${todo.length} of ${it.length} items still to buy\n\n➜ View list:\n{LINK}`;}
@@ -1514,9 +1534,9 @@ async function proofBlob(p){try{if(p.img)return await (await fetch(p.img)).blob(
 const hasProof=p=>!!(p&&(p.img||p.imgRef));
 function proofName(p){const b=S.bookings.find(x=>x.id===p.to);const st=b&&p.stage&&(b.plan||[]).find(x=>x.id===p.stage);return `payment-${(b?b.name:p.cat||'').replace(/[^\w\u0980-\u09FF]+/g,'-').slice(0,24)}${st?'-'+st.label.replace(/\s+/g,'-'):''}-${p.date||''}-${Math.round(p.amt)}.jpg`;}
 const proofFiles=ps=>ps.filter(hasProof).map(p=>({name:proofName(p),type:'image/jpeg',kind:'image',tag:'Payment proof',get:()=>proofBlob(p)}));
-async function sharePayment(pid){const p=S.payments.find(x=>x.id===pid);return shareFlow(paymentText(p),paymentPayload(p),{proofs:[p],files:proofFiles([p])});}
+async function sharePayment(pid){const p=S.payments.find(x=>x.id===pid);return shareFlow(paymentText(p),paymentPayload(p),{proofs:[p],files:[...proofFiles([p]),...shareFiles('p:'+p.id)]});}
 function shareBooking(bid){const b=S.bookings.find(x=>x.id===bid);const ps=S.payments.filter(p=>p.to===bid).sort((a,c)=>(a.date||'').localeCompare(c.date||''));
-  return shareFlow(bookingText(bid),bookingPayload(bid),{proofs:ps,files:[...proofFiles(ps),...shareFiles(bookOwn(b))]});}
+  return shareFlow(bookingText(bid),bookingPayload(bid),{proofs:ps,files:[...proofFiles(ps),...ps.flatMap(p=>shareFiles('p:'+p.id)),...shareFiles(bookOwn(b))]});}
 const shareFiles=own=>(S.files||[]).filter(f=>f.own===own).map(f=>({name:f.name,type:f.type,kind:f.kind,tag:f.tag,size:f.size,ref:f.ref,get:()=>fileBlob(f)}));
 
 /* ================= VENDOR DETAIL ================= */
@@ -1633,7 +1653,7 @@ async function shareQuoteImage(vid){
 }
 
 /* ================= DOCUMENTS & MEDIA ================= */
-const DOC_TAGS=['Quotation','Agreement','Bill / Invoice','Receipt','Photo','Video','Sample work','Other'];
+const DOC_TAGS=['Ticket','Quotation','Agreement','Bill / Invoice','Receipt','Photo','Video','Sample work','Other'];
 const MAX_FILE=25*1024*1024;
 const idb=(()=>{let dbp;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('wedplanner-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
   const op=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('f',mode);const rq=fn(t.objectStore('f'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);}));
@@ -1678,7 +1698,7 @@ function refreshDocs(own){
   document.querySelectorAll('.docs').forEach(el=>{if(el.dataset.own===own){const tmp=document.createElement('div');tmp.innerHTML=renderDocs(own);const n=tmp.firstElementChild;el.replaceWith(n);hydrateDocs(n);}});
   if(UI.tab==='quotes')renderQuote(UI.qg);renderPay();
 }
-async function addFiles(own,list){
+async function addFiles(own,list,tag){
   const files=[...list];if(!files.length)return;
   let added=0;
   for(const file of files){
@@ -1686,7 +1706,7 @@ async function addFiles(own,list){
     let blob=file,type=file.type||'application/octet-stream',name=file.name||'file';
     if(/^image\//.test(type)&&!/gif|svg/.test(type)&&file.size>600*1024){try{const du=await compressImage(file,2000,.82);blob=await (await fetch(du)).blob();type='image/jpeg';name=name.replace(/\.\w+$/,'')+'.jpg';}catch(e){}}
     const kind=kindOf(type);
-    const f={id:uid(),own,name,type,size:blob.size,kind,tag:kind==='image'?'Photo':kind==='video'?'Video':kind==='pdf'?'Quotation':'Other',date:Date.now()};
+    const f={id:uid(),own,name,type,size:blob.size,kind,tag:tag||(kind==='image'?'Photo':kind==='video'?'Video':kind==='pdf'?'Quotation':'Other'),date:Date.now()};
     try{await idb.set(f.id,blob);}catch(e){toast('This device has no space left for files');continue;}
     S.files.push(f);added++;
   }
@@ -1714,12 +1734,13 @@ async function fileAction(kind,id){
     else{const a=document.createElement('a');a.href=url;a.download=f.name;a.click();toast('Downloaded — attach it in WhatsApp');}}
 }
 document.addEventListener('change',e=>{
-  if(e.target.dataset.upown){addFiles(e.target.dataset.upown,e.target.files);e.target.value='';}
+  if(e.target.dataset.upown){addFiles(e.target.dataset.upown,e.target.files,e.target.dataset.uptag);e.target.value='';}
   if(e.target.dataset.ftag){const f=S.files.find(x=>x.id===e.target.dataset.ftag);if(f){f.tag=e.target.value;save();}}
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-fopen],[data-fdl],[data-fdel],[data-fshare],[data-bdocs]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-fopen],[data-fdl],[data-fdel],[data-fshare],[data-bdocs],[data-pdocs]');if(!t)return;const d=t.dataset;
   if(d.fopen)fileAction('open',d.fopen);else if(d.fdl)fileAction('dl',d.fdl);else if(d.fdel)fileAction('del',d.fdel);else if(d.fshare)fileAction('share',d.fshare);
+  else if(d.pdocs){const p=S.payments.find(x=>x.id===d.pdocs);openSheet(`📎 Tickets & files — ${esc(payName(p))}`,`<div class="full"><div class="tix-bar"><label class="btn tix" style="cursor:pointer">🎫 Upload tickets<input type="file" multiple hidden data-upown="p:${p.id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label></div>${renderDocs('p:'+p.id)}</div>`,()=>{},'Done');hydrateDocs($('sheet'));}
   else if(d.bdocs){const b=S.bookings.find(x=>x.id===d.bdocs);openSheet(`📎 Documents — ${esc(b.name)}`,`<div class="full">${renderDocs(bookOwn(b))}</div>`,()=>{},'Done');hydrateDocs($('sheet'));}
 });
 
@@ -2078,7 +2099,7 @@ function notifyText(type,o){
   const T=WTITLE();
   if(type==='quote'){const v=o.v,G=GR(v.group);return `*${T}* — quotation update\n${G.title}: *${v.name}*\nTotal: *${inr(vendorTotal(v.id))}*${v.phone?`\n☎ ${v.phone}`:''}`;}
   if(type==='booking'){const b=o.b;return `*${T}* — new booking\n*${b.name}* (${b.cat})\nAgreed: *${inr(b.amt)}*${(b.plan||[]).length?'\n'+b.plan.map(x=>`• ${x.label}: ${inr(x.amt)}${x.due?' by '+fmtDate(x.due):''}`).join('\n'):b.due?`\nBalance due by ${fmtDate(b.due)}`:''}`;}
-  if(type==='payment'){const p=o.p,b=S.bookings.find(x=>x.id===p.to);return `*${T}* — payment made\n*${inr(p.amt)}* to ${b?b.name:(p.note||p.cat)}\n${fmtDate(p.date)} · ${p.mode}${p.by?' · by '+p.by:''}${b?`\nPaid so far ${inr(paidFor(b.id))} of ${inr(b.amt)} · balance ${inr(Math.max(0,b.amt-paidFor(b.id)))}`:''}`;}
+  if(type==='payment'){const p=o.p,b=S.bookings.find(x=>x.id===p.to);return `*${T}* — payment made\n*${inr(p.amt)}* — ${payName(p)}${p.title&&b?' ('+b.name+')':''}\n${fmtDate(p.date)} · ${p.mode}${p.by?' · by '+p.by:''}${b?`\nPaid so far ${inr(paidFor(b.id))} of ${inr(b.amt)} · balance ${inr(Math.max(0,b.amt-paidFor(b.id)))}`:''}`;}
   if(type==='shop'){const i=o.i,l=listOf(i);return `*${T}* — bought\n${i.name}${i.qty?' ('+i.qty+')':''} · ${l.title||''}\n${+i.act?'Price: *'+inr(+i.act)+'*':+i.est?'Est. '+inr(+i.est):''}`;}
   if(type==='rem'){const r=o.r;return `*${T}* — reminder\n${r.pri==='high'?'URGENT: ':''}${r.title}\n${relWhen(r)}`;}
   return T;
@@ -2172,8 +2193,8 @@ function renderPay(){
   if(!cats.includes(UI.payFilter))UI.payFilter='All';
   $('payChips').innerHTML=cats.map(c=>`<button class="chip ${c===UI.payFilter?'on':''}" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   const s=UI.paySearch.toLowerCase();
-  const list=[...S.payments].filter(p=>UI.payFilter==='All'||(UI.payFilter==='📎 With proof'?!!(p.img||p.imgRef):UI.payFilter==='⚠️ No proof'?!(p.img||p.imgRef):p.cat===UI.payFilter)).filter(p=>{if(!s)return true;const b=S.bookings.find(x=>x.id===p.to);return[b?.name,p.note,p.by,p.cat,p.mode].join(' ').toLowerCase().includes(s);}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const tot=list.reduce((a,p)=>a+p.amt,0),nCopy=list.filter(hasProof).length,mon=new Date().toISOString().slice(0,7),thisM=list.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+p.amt,0);
+  const list=[...S.payments].filter(p=>UI.payFilter==='All'||(UI.payFilter==='📎 With proof'?hasAny(p):UI.payFilter==='⚠️ No proof'?!hasAny(p):p.cat===UI.payFilter)).filter(p=>{if(!s)return true;const b=S.bookings.find(x=>x.id===p.to);return[b?.name,p.title,p.note,p.by,p.cat,p.mode].join(' ').toLowerCase().includes(s);}).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const tot=list.reduce((a,p)=>a+p.amt,0),nCopy=list.filter(hasAny).length,mon=new Date().toISOString().slice(0,7),thisM=list.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+p.amt,0);
   const sum=`<div class="psum"><div><small>Paid${UI.payFilter!=='All'?' · '+esc(UI.payFilter):''}</small><b>${inr(tot)}</b></div><div><small>Payments</small><b>${list.length}</b></div><div><small>This month</small><b>${inr(thisM)}</b></div><div><small>With copy</small><b class="${nCopy<list.length?'neg':''}">${nCopy}/${list.length}</b></div></div>
     <div class="seg">${[['vendor','By vendor'],['date','By date'],['month','By month']].map(([k,t])=>`<button class="${UI.payView===k?'on':''}" data-pview="${k}">${t}</button>`).join('')}</div>`;
   let body='';
