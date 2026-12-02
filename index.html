@@ -660,14 +660,28 @@ body.with-banner .top{min-height:300px;display:flex;flex-direction:column;justif
 body.with-banner .top>*{width:100%;max-width:1100px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start}
 @media(min-width:900px){body.with-banner .top{min-height:min(52vh,460px);padding-bottom:36px}body.with-banner .top>*{max-width:1200px}}
-.bn{position:relative;overflow:hidden;background:#3a0710;line-height:0}
-.bn[hidden]{display:none}
-.bn img{position:relative;z-index:1;display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;margin:0 auto}
-.bn-blur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(28px) saturate(1.2) brightness(.75);transform:scale(1.1)}
-.bn::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;z-index:2;background:repeating-linear-gradient(90deg,#E8A317 0 14px,#8E0A22 14px 18px)}
+.bn{position:relative;overflow:hidden;line-height:0}
+.bn[hidden]{display:none!important}
+.bn img{display:block;width:100%;height:auto}
+.bn-blur{display:none}
 .top.has-banner{background:var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
-body.with-banner .top{min-height:0!important;padding-top:18px}
-@media(min-width:900px){body.with-banner .top{min-height:0!important;padding-top:22px;padding-bottom:30px}.bn img{max-height:min(64vh,640px)}}
+body.with-banner .top{min-height:0!important;display:block;padding-top:0!important}
+body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0 -18px 16px!important}
+.bn::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#E8A317 0 14px,#8E0A22 14px 18px)}
+@media(min-width:900px){
+  body.with-banner .top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:40px;row-gap:14px;align-content:center;align-items:center;
+    padding:34px max(24px,calc((100vw - 1200px)/2)) 40px!important}
+  body.with-banner .top>*{max-width:none!important;margin:0!important;width:auto!important;grid-column:1}
+  body.with-banner .top>.bn{grid-column:2!important;margin:0!important;border-radius:22px;border:3px solid #E8A317;box-shadow:0 18px 40px rgba(40,4,10,.45),0 0 0 6px rgba(232,163,23,.18)}
+  body.with-banner .top>.bn::after{display:none}
+  .bn img{height:clamp(260px,29vw,430px);width:auto;max-width:min(60vw,780px);object-fit:cover}
+  body.with-banner .top .brand h1{font-size:46px;line-height:1.05}
+  body.with-banner .top .brand .sub{font-size:16px;margin-top:4px}
+  body.with-banner .top .brand .logo{width:84px;height:84px;flex-basis:84px}
+  body.with-banner .top{grid-template-rows:1fr auto auto auto auto 1fr}
+  body.with-banner .top>.bn{grid-row:1/-1!important}
+  body.with-banner .top>.top-row{grid-row:2}body.with-banner .top>.planbar{grid-row:3}body.with-banner .top>.countdown{grid-row:4}body.with-banner .top>#svTag{grid-row:5}
+}
 @media print{nav.bottom,.fab,.top .icon-btn,.tools,.x,.btn{display:none!important}section.tab{display:block!important}body{padding:0}}
 </style>
 </head>
@@ -684,8 +698,8 @@ body.with-banner .top{min-height:0!important;padding-top:18px}
   </nav>
   <div class="tb-act" id="tbAct"></div>
 </div></div>
-<div class="bn" id="bnWrap" hidden><div class="bn-blur" id="bnBlur"></div><img id="bnImg" alt="Banner"></div>
 <header class="top" id="top">
+  <div class="bn" id="bnWrap" hidden><div class="bn-blur" id="bnBlur"></div><img id="bnImg" alt="Banner"></div>
   <div class="top-row">
     <div class="brand">
       <img class="logo" id="logoImg" alt="Logo">
@@ -849,7 +863,7 @@ body.with-banner .top{min-height:0!important;padding-top:18px}
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-q</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-r</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
