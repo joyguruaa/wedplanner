@@ -86,7 +86,7 @@ section.tab.on{display:block}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;flex:0 0 40px;font-size:15px}
-.item .grow{flex:1;min-width:0}
+.item .grow,.pghead .grow,.trip-h .grow,.dup-warn .grow{flex:1;min-width:0}
 .item .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .meta{color:var(--muted);font-size:12.5px}
 .item .amt{font-weight:700;text-align:right;white-space:nowrap}
@@ -232,6 +232,10 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .bkseg input:checked+span{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--good) 25%,transparent)}
 .ptag.ok{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
 .cd-h{margin:12px 0 4px;font-size:13px;color:var(--brand)}.cd-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}.cd-row small{color:var(--muted);font-size:12px}.cd-row.dim{opacity:.5}.cd-row .ic{font-size:16px}
+.paynav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.05))}
+.pn-stats{display:flex;gap:18px;flex-wrap:wrap}.pn-stats small{display:block;font-size:11px;color:var(--muted)}.pn-stats b{font-family:'Tiro Bangla',serif;font-size:20px}
+.pn-jump{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:899px){#tab-pay .paynav{margin-bottom:14px}.pn-stats{gap:12px}.pn-stats b{font-size:17px}}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -532,8 +536,12 @@ html{-webkit-text-size-adjust:100%}
   .hero{grid-template-columns:200px 1fr;gap:28px}
   .kv{grid-template-columns:repeat(4,minmax(0,1fr))}
   .kv strong{font-size:22px}
-  #tab-pay.on,#tab-more.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-  #tab-pay .card,#tab-more .card{margin-bottom:0}
+  #tab-more.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #tab-more .card{margin-bottom:0}
+  #tab-pay.on{display:flex;flex-direction:column;gap:16px}#tab-pay .card{margin-bottom:0}
+  #bookList{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+  #payList .pgbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:8px}#payList .pgbody>.tools{grid-column:1/-1}#payList .pgbody .pcard{margin-bottom:0}
+  #payList>.pcard{display:inline-flex;width:calc(50% - 6px);vertical-align:top;margin-right:6px}
   #shopBody .list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .vgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
   dialog{max-width:620px}
@@ -743,13 +751,14 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
 
   <!-- PAYMENTS -->
   <section class="tab" id="tab-pay">
+    <div class="paynav" id="payNav"></div>
     <div class="card" id="tripCard"></div>
-    <div class="card">
-      <div class="head"><h2>Bookings</h2><button class="btn sm" data-act="addBooking">+ Booking</button></div>
+    <div class="card" id="bookCard">
+      <div class="head"><h2>🤝 Bookings</h2><button class="btn sm" data-act="addBooking">+ Booking</button></div>
       <div class="list" id="bookList"></div>
     </div>
-    <div class="card">
-      <div class="head"><h2>Payment history</h2><button class="btn sm" data-act="addPay">+ Payment</button></div>
+    <div class="card" id="histCard">
+      <div class="head"><h2>🧾 Payment history</h2><button class="btn sm" data-act="addPay">+ Payment</button></div>
       <input class="search" id="paySearch" placeholder="🔍 Search payments…">
       <div class="chips" id="payChips"></div>
       <div class="list" id="payList"></div>
@@ -831,7 +840,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-o</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-p</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -2424,7 +2433,10 @@ function shareTrip(jid){const j=S.trips.find(x=>x.id===jid);if(!j)return;
   return shareFlow(tripText(j),{t:'t',n:j.title,g:j.guests,no:j.note,L:j.legs.map(legArr)},{files,direct,phone:j.phone,tickets:1});}
 /* ================= PAYMENTS ================= */
 function stageList(b,ST){return`<div class="stages">${ST.map((x,k)=>`<div class="stg ${x.done?'done':x.late?'late':x.paid?'part':''}"><span class="dot">${x.done?'✓':k+1}</span><div class="grow"><div class="nm">${esc(x.label)} <b>${inr(x.amt)}</b></div><div class="meta">${x.done?`Paid${x.pdate?' '+fmtDate(x.pdate):''}`:x.paid?`${inr(x.paid)} paid · ${inr(x.left)} left`:'Not paid'}${!x.done&&x.due?` · ${x.late?'<span class="neg">overdue</span>':'by'} ${fmtDate(x.due)}`:''}</div></div>${x.done?'':`<button class="btn sm ${x===ST.find(y=>!y.done)?'':'soft'}" data-paystg="${b.id}|${x.id}">Pay</button>`}</div>`).join('')}</div>`;}
-function renderPay(){renderTrips();
+function renderPayNav(){const el=$('payNav');if(!el)return;const T=totals();const due=S.bookings.reduce((a,b)=>a+Math.max(0,b.amt-paidFor(b.id)),0);const nb=S.bookings.length,nj=(S.trips||[]).length;
+  el.innerHTML=`<div class="pn-stats"><div><small>Paid so far</small><b class="pos">${inr(T.paid)}</b></div><div><small>Still due to vendors</small><b class="${due?'neg':''}">${inr(due)}</b></div><div><small>Payments</small><b>${S.payments.length}</b></div></div>
+    <div class="pn-jump"><button class="chip" data-pjump="bookCard">🤝 Bookings <span class="n">${nb}</span></button><button class="chip" data-pjump="histCard">🧾 History <span class="n">${S.payments.length}</span></button><button class="chip" data-pjump="tripCard">🚆 Tickets <span class="n">${nj}</span></button><button class="btn sm" data-act="addPay">+ Payment</button></div>`;}
+function renderPay(){renderTrips();renderPayNav();
   $('bookList').innerHTML=S.bookings.length?S.bookings.map(b=>{const pd=paidFor(b.id),bal=b.amt-pd,pc=b.amt?Math.min(100,pd/b.amt*100):0,due=bDue(b),late=bal>0&&due&&due<today(),ST=stagesOf(b),nx=ST.find(x=>!x.done);
     return`<div class="item" style="flex-wrap:wrap"><div class="av" style="background:${colorFor(b.cat)}">${esc(initials(b.name))}</div><div class="grow"><div class="nm">${esc(b.name)}</div><div class="meta">${esc(b.cat)}${b.phone?` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`:''}${due&&bal>0?` · ${late?'<span class="neg">overdue</span>':'due'} ${fmtDate(due)}`:''}${nx?` · next: <b>${esc(nx.label)}</b>`:''}</div></div>
       <div class="amt">${bal<=0?'<span class="pill ok">✓ Paid</span>':`<span class="pill due">${inr(bal)} due</span>`}<div class="muted">${inr(pd)} / ${inr(b.amt)}</div></div>
@@ -2490,6 +2502,7 @@ document.addEventListener('click',e=>{
   if(d.tripnew!==undefined)return sheetTrip();
   if(d.tixgo){goTab('pay');setTimeout(()=>{const b=document.querySelector(`[data-tripedit="${d.tixgo}"]`);const tr=b&&b.closest('.trip');if(tr){tr.scrollIntoView({behavior:'smooth',block:'start'});tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),1600);}},150);return;}
   if(d.dupfix)return dupFix(d.dupfix);
+  if(d.pjump){const t2=$(d.pjump);if(t2){const y=t2.getBoundingClientRect().top+scrollY-(innerWidth>=900?80:12);scrollTo({top:y,behavior:'smooth'});}return;}
   if(d.tixall!==undefined){goTab('pay');setTimeout(()=>$('tripCard').scrollIntoView({behavior:'smooth',block:'start'}),150);return;}
   if(d.tripedit)return sheetTrip(d.tripedit);
   if(d.trippay){const j=S.trips.find(x=>x.id===d.trippay);const P=[...S.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
