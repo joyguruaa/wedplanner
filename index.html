@@ -193,6 +193,23 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .tix-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}.tix-bar .muted{font-size:12px;flex-basis:100%}
 .btn.tix{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-color:transparent}
 .ptag.tk{background:color-mix(in srgb,#2563eb 15%,transparent);color:#1d4ed8}
+.trip{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;background:var(--surface)}
+.trip-h{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}.trip-h .nm{font-weight:700;font-size:15.5px}.trip-h .meta{font-size:12.5px;color:var(--muted)}
+.trip-legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:10px}
+.tpass{position:relative;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 18px rgba(91,10,26,.08);margin-bottom:12px}
+.trip-legs .tpass{margin-bottom:0}
+.tp-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 14px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;font-size:13px}
+.tpass.down .tp-top{background:linear-gradient(135deg,#7c2d12,#c2410c)}
+.tp-dir{font-weight:800;letter-spacing:.03em;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:99px}.tp-tr{font-weight:600;flex:1;min-width:0}.tp-date{font-weight:700}
+.tp-route{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:14px 16px 10px}
+.tp-st b{display:block;font-size:15px;line-height:1.25}.tp-st big{display:block;font-family:'Tiro Bangla',serif;font-size:26px;line-height:1.1;margin-top:2px}.tp-st small{font-size:11px;color:var(--muted)}.tp-st.r{text-align:right}
+.tp-line{position:relative;width:70px;height:2px;background:repeating-linear-gradient(90deg,var(--muted) 0 5px,transparent 5px 9px)}.tp-line span{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:var(--surface);padding:0 4px;font-size:16px}
+.tp-cut{height:0;border-top:2px dashed var(--line);margin:4px 14px;position:relative}.tp-cut::before,.tp-cut::after{content:'';position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg,#f6efe9)}.tp-cut::before{left:-24px}.tp-cut::after{right:-24px}
+.tp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 16px 12px}.tp-grid .w{grid-column:span 2}.tp-grid small{display:block;font-size:10.5px;color:var(--muted);text-transform:none}.tp-grid b{font-size:15px;letter-spacing:.02em}
+.tp-pax{padding:0 16px 12px;font-size:13.5px}.tp-pax small{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.tp-tk{margin:0 16px 12px;font-size:12.5px;font-weight:600;color:#1d4ed8}
+.tp-act{padding:0 14px 12px}
+.legbox textarea,#sheet textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font:inherit;color:var(--ink);resize:vertical}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -703,6 +720,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
 
   <!-- PAYMENTS -->
   <section class="tab" id="tab-pay">
+    <div class="card" id="tripCard"></div>
     <div class="card">
       <div class="head"><h2>Bookings</h2><button class="btn sm" data-act="addBooking">+ Booking</button></div>
       <div class="list" id="bookList"></div>
@@ -790,7 +808,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-i</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-k</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -964,6 +982,7 @@ function migrate(){
   if(!S.rem)S.rem=[];
   if(!S.notify)S.notify={on:true,ask:true,ev:{quote:true,booking:true,payment:true,shop:true,rem:false},rec:[{id:'r1',name:'Haradhan',phone:'+917501228429',key:''},{id:'r2',name:'Family',phone:'+919143100826',key:''}]};
   if(!S.notiLog)S.notiLog=[];
+  if(!S.trips)S.trips=[];
   DEFAULT_GROUPS.forEach(dg=>{if(!S.groups.some(x=>x.id===dg.id))S.groups.splice(DEFAULT_GROUPS.indexOf(dg),0,{...dg});});
   if(!S.items.some(i=>!i.g&&i.name===PACKAGE_ITEM))S.items.push({id:uid(),sec:'অন্যান্য',name:PACKAGE_ITEM,skip:true});
   if(!S.items.some(i=>i.g==='photo'))S.items.push(...mkItems(PHOTO_ITEMS,'photo'));
@@ -999,7 +1018,13 @@ const quotedCount=vid=>{const q=S.quotes[vid]||{};return vgItems(vid).filter(it=
 const listOf=i=>S.shop.lists.find(l=>l.id===i.list)||{};
 const shopSpentCat=c=>S.shop.items.filter(i=>i.done&&listOf(i).cat===c).reduce((a,i)=>a+(+i.act||+i.est||0),0);
 const bookedOf=vid=>{const v=S.vendors.find(x=>x.id===vid);return S.bookings.find(b=>b.vid===vid)||(v?S.bookings.find(b=>!b.vid&&b.name.trim().toLowerCase()===v.name.trim().toLowerCase()):null)||null;};
-const groupBooked=g=>S.vendors.filter(v=>v.group===g).map(v=>({v,b:bookedOf(v.id)})).filter(x=>x.b);
+const groupBooked=g=>{const r=S.vendors.filter(v=>v.group===g).map(v=>({v,b:bookedOf(v.id)})).filter(x=>x.b);const G=GR(g);const used=new Set(r.map(x=>x.b.id));
+  S.bookings.forEach(b=>{if(used.has(b.id)||b.vid&&S.vendors.some(v=>v.id===b.vid))return;if(S.vendors.some(v=>v.name.trim().toLowerCase()===b.name.trim().toLowerCase()))return;if(G&&((b.cat&&(b.cat===G.cat||b.cat===G.title))||(G.title&&G.title.length>3&&b.name.toLowerCase().includes(G.title.trim().toLowerCase()))))r.push({v:{id:'',name:b.name},b});});return r;};
+/* link a booking (e.g. a cash advance) to its quote vendor when it's obvious */
+function autoLinkBookings(){let ch=false;S.bookings.forEach(b=>{if(b.vid&&S.vendors.some(v=>v.id===b.vid))return;const nm=b.name.trim().toLowerCase();
+  let v=S.vendors.find(x=>x.name.trim().toLowerCase()===nm);
+  if(!v){const nmIn=g=>g.title&&g.title.length>3&&nm.includes(g.title.trim().toLowerCase());const gs=S.groups.filter(g=>g.cat===b.cat||g.title===b.cat||nmIn(g));if(gs.length===1){const vs=S.vendors.filter(x=>x.group===gs[0].id);const free=vs.filter(x=>!S.bookings.some(o=>o!==b&&o.vid===x.id));if(free.length===1&&vs.length===1)v=free[0];}}
+  if(v&&!S.bookings.some(o=>o!==b&&o.vid===v.id)){b.vid=v.id;if(!b.cat||b.cat==='Misc')b.cat=GR(v.group).cat;ch=true;}});return ch;}
 const paidFor=bid=>S.payments.filter(p=>p.to===bid).reduce((a,p)=>a+p.amt,0);
 /* advance asked: 20000, 20k, 30% … */
 function advInfo(vid){const raw=String((S.terms[vid]||{}).adv??'').trim();if(!raw)return null;
@@ -1135,9 +1160,11 @@ $('sheet').addEventListener('input',e=>{const t=e.target;
   if(t.name==='price'){const n=parseAmt(t.value),o=$('sheet').querySelector('[data-qpeq]');if(o)o.textContent=Number.isNaN(n)?'Couldn’t read that':(n!==''&&String(n)!==t.value.trim()?'= '+inr(n):'');}
   if(t.name&&(t.name==='amt'||t.name.startsWith('pl_a')))plSum();
   if(t.dataset&&t.dataset.catsel!==undefined){const w=t.closest('.fgrid').querySelector('[data-catnew]');if(w){w.style.display=t.value==='__new'?'':'none';if(t.value==='__new')w.querySelector('input').focus();}}
+  if(t.name==='to'&&$('sheet').querySelector('[data-bkbox]'))$('sheet').querySelector('[data-bkbox]').style.display=t.value?'none':'';
+  if(t.name==='mkbook'){const f=$('sheet').querySelector('[data-bkf]');if(f){f.style.display=t.checked?'':'none';const n=$('sheet').querySelector('[name=bkname]'),ti=$('sheet').querySelector('[name=title]');if(t.checked&&n&&!n.value&&ti)n.value=ti.value;}}
   if(t.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=t.value==='__new'?'':'none';}
 });
-$('sheet').addEventListener('change',e=>{if(e.target.dataset.catsel!==undefined){const w=e.target.closest('.fgrid').querySelector('[data-catnew]');if(w){w.style.display=e.target.value==='__new'?'':'none';if(e.target.value==='__new')w.querySelector('input').focus();}}if(e.target.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=e.target.value==='__new'?'':'none';}});
+$('sheet').addEventListener('change',e=>{if(e.target.name==='to'||e.target.name==='mkbook')e.target.dispatchEvent(new Event('input',{bubbles:true}));if(e.target.dataset.catsel!==undefined){const w=e.target.closest('.fgrid').querySelector('[data-catnew]');if(w){w.style.display=e.target.value==='__new'?'':'none';if(e.target.value==='__new')w.querySelector('input').focus();}}if(e.target.name==='vend'){const w=$('sheet').querySelector('[data-newvwrap]');if(w)w.style.display=e.target.value==='__new'?'':'none';}});
 $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;
   if(t.dataset.qi){e.preventDefault();const all=[...$('sheet').querySelectorAll('[data-qi]')].filter(x=>x.closest('.qe-row').style.display!=='none');const nx=all[all.indexOf(t)+1];if(nx)nx.focus();else t.blur();}
   else if(t.dataset.qenm!==undefined){e.preventDefault();$('sheet').querySelector('[data-qepr]').focus();}
@@ -1192,11 +1219,21 @@ function sheetPayment(toId='',editId=null,opts={}){const p=editId?S.payments.fin
     field('amt','Amount (₹)','number',p.amt||(preStO&&preStO.left?preStO.left:(bk?Math.max(0,bk.amt-paidFor(bk.id)):'')),{req:1})+field('date','Date','date',p.date||today())+
     field('to','Paid to (booking)','select',p.to||toId,{full:1,options:[{v:'',t:'— Other (no booking) —'},...S.bookings.map(b=>({v:b.id,t:`${b.name} (due ${inr(Math.max(0,b.amt-paidFor(b.id)))})`}))]})+
     (STG.length?field('stage','Which step is this?','select',preSt,{full:1,options:[...STG.map(x=>({v:x.id,t:`${x.label} — ${inr(x.amt)}${x.done?' ✓ paid':x.paid?` (${inr(x.left)} left)`:''}${x.due?' · by '+fmtDate(x.due):''}`})),{v:'',t:'— Not a planned step / auto —'}]}):'')+
+    `<div class="full pbox" data-bkbox style="${(p.to||toId)?'display:none':''}"><label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" name="mkbook" value="1" style="width:auto" ${opts.mkbook?'checked':''}> 🤝 This is an advance / booking — mark as booked</label>
+      <div class="fgrid" data-bkf style="${opts.mkbook?'':'display:none;'}margin-top:8px"><datalist id="vendlist">${S.vendors.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
+      <label class="f"><span>Vendor name</span><input name="bkname" list="vendlist" value="${esc(opts.mkbook?(p.title||p.note||''):'')}" placeholder="e.g. Band Party – Rana"></label><label class="f"><span>Total agreed (optional)</span><input name="bkamt" inputmode="decimal" placeholder="e.g. 19500"></label>
+      <p class="hint" style="grid-column:1/-1;margin:0">Works for cash too. Creates a booking with this payment as the Advance and the rest as Final payment.</p></div></div>`+
     catField(p.cat||'Misc','Category (if no booking)')+field('mode','Mode','select',p.mode||'UPI',{options:MODES})+field('by','Paid by','text',p.by||'',{ph:'Who paid'})+field('note','Note','text',p.note||'',{full:1,ph:'advance, groceries, saree…'})+proofField(shownImg)+
     `<div class="full"><label class="f"><span>Tickets & more attachments (add as many as you like)</span></label><div class="tix-bar"><label class="btn tix" style="cursor:pointer">🎫 Upload tickets<input type="file" multiple hidden data-upown="p:${pid}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label><label class="btn soft" style="cursor:pointer">📸 Photo of ticket<input type="file" hidden data-upown="p:${pid}" data-uptag="Ticket" accept="image/*" capture="environment"></label><span class="muted">Train / bus / flight tickets — PDF or photo. Bills & receipts go below.</span></div>${renderDocs('p:'+pid)}</div>`,
-  d=>{const b=S.bookings.find(x=>x.id===d.to);const cat=b?b.cat:catOf(d);if(!b&&!cat){toast('Type the new category name');return false;}
+  d=>{let b=S.bookings.find(x=>x.id===d.to);let cat=b?b.cat:catOf(d);if(!b&&!cat){toast('Type the new category name');return false;}
+    let newBk=null,advStage='';
+    if(!b&&d.mkbook){const name=(d.bkname||d.title||'').trim();if(!name){toast('Type the vendor name to mark as booked');return false;}const paidNow=+d.amt||0;const tot=parseAmt(d.bkamt||'');const agreed=typeof tot==='number'&&!isNaN(tot)&&tot>0?tot:paidNow;
+      const v=S.vendors.find(x=>x.name.trim().toLowerCase()===name.toLowerCase());if(v)cat=GR(v.group).cat;
+      const plan=agreed>paidNow?[{id:uid(),label:'Advance',amt:paidNow,due:''},{id:uid(),label:'Final payment',amt:agreed-paidNow,due:''}]:[];
+      newBk={id:uid(),name:v?v.name:name,cat,amt:agreed,phone:v?v.phone||'':'',due:'',note:'',plan};if(v)newBk.vid=v.id;advStage=plan[0]?plan[0].id:'';}
     const o={title:(d.title||'').trim(),date:d.date,to:d.to,cat,amt:+d.amt||0,mode:d.mode,by:d.by.trim(),note:d.note.trim(),stage:(b&&d.stage&&(b.plan||[]).some(x=>x.id===d.stage))?d.stage:''};if(o.stage&&!o.note)o.note=(b.plan.find(x=>x.id===o.stage)||{}).label||'';if((d.img||'')===shownImg){o.img=p.img||'';o.imgRef=p.imgRef||'';}else{o.img=d.img||'';o.imgRef='';}if(!o.amt){toast('Enter amount');return false;}
-    if(editId)Object.assign(p,o);else{const np={id:pid,...o};S.payments.push(np);setTimeout(()=>notifyEv('payment',{p:np}),0);}if(!save()){if(!editId)S.payments.pop();return false;}saved=true;render();toast('Payment saved ✓');});
+    if(newBk){S.bookings.push(newBk);o.to=newBk.id;o.cat=newBk.cat;o.stage=advStage;if(advStage&&!o.note)o.note='Advance';}
+    if(editId)Object.assign(p,o);else{const np={id:pid,...o};S.payments.push(np);setTimeout(()=>notifyEv('payment',{p:np}),0);}if(!save()){if(!editId)S.payments.pop();if(newBk)S.bookings.pop();return false;}saved=true;render();toast(newBk?`✅ ${newBk.name} marked as booked`:'Payment saved ✓');});
   hydrateDocs($('sheet'));
   if(!editId)$('dlg').addEventListener('close',()=>{if(!saved&&(S.files||[]).some(f=>f.own==='p:'+pid)){S.files=S.files.filter(f=>f.own!=='p:'+pid);save();}},{once:true});}
 function sheetItem(g){const secs=[...new Set(itemsFor(g).map(i=>i.sec))];
@@ -1220,7 +1257,7 @@ function renderBookedHome(){const el=$('bookedCard');if(!el)return;
   const open=S.groups.filter(g=>S.vendors.some(v=>v.group===g.id)&&!groupBooked(g.id).length);
   if(!B.length&&!open.length){el.style.display='none';return;}el.style.display='';
   const tot=B.reduce((a,b)=>a+b.amt,0),pd=B.reduce((a,b)=>a+paidFor(b.id),0);
-  const dups=S.groups.map(g=>({g,list:groupBooked(g.id)})).filter(x=>x.list.length>1).map(x=>({...x,merge:[...x.list].sort((a,b)=>paidFor(a.b.id)-paidFor(b.b.id))[0].v.id}));
+  const dups=S.groups.map(g=>({g,list:groupBooked(g.id)})).map(x=>({...x,list:x.list.filter(y=>y.v.id)})).filter(x=>x.list.length>1).map(x=>({...x,merge:[...x.list].sort((a,b)=>paidFor(a.b.id)-paidFor(b.b.id))[0].v.id}));
   el.innerHTML=`<div class="head"><h2>✅ Booked vendors</h2><span class="muted">${B.length} booked · ${inr(tot)} · ${inr(pd)} paid</span></div>
     ${B.length?`<div class="bk-grid">${B.map(b=>{const p=paidFor(b.id),left=b.amt-p,nx=nextStage(b),pc=b.amt?Math.min(100,p/b.amt*100):0,v=b.vid&&S.vendors.find(x=>x.id===b.vid),G=v?GR(v.group):null;
       return`<div class="bk-tile ${left<=0?'done':''}" role="button" tabindex="0" ${v?`data-openv="${v.id}"`:`data-gobook="${b.id}"`}>
@@ -1261,7 +1298,7 @@ function payRow(p,o={}){const b=S.bookings.find(x=>x.id===p.to);const nm=payName
       ${o.inGroup&&!p.title?'':`<div class="pnm">${esc(nm)}</div>`}
       <div class="pmeta">📅 ${fmtDate(p.date)} · ${esc(p.mode||'')}${p.by?` · by ${esc(p.by)}`:''}${o.inGroup||b?'':` · ${esc(p.cat)}`}</div>
       ${note?`<div class="pmeta">📝 ${esc(note)}</div>`:''}
-      <div class="pact">${pr?`<button class="btn sm soft" data-view="${p.id}">👁 Copy</button>`:''}${nf?`<button class="btn sm soft" data-pdocs="${p.id}">${pFiles(p).some(f=>f.tag==='Ticket')?'🎫 Tickets':'📎 Files'} (${nf})</button>`:`<label class="btn sm soft" style="cursor:pointer">🎫 Add ticket<input type="file" multiple hidden data-upown="p:${p.id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label>`}<button class="btn sm soft" data-editpay="${p.id}">✏️ Edit</button><button class="btn sm wa" data-shp="${p.id}">🟢 Share</button></div>
+      <div class="pact">${pr?`<button class="btn sm soft" data-view="${p.id}">👁 Copy</button>`:''}${nf?`<button class="btn sm soft" data-pdocs="${p.id}">${pFiles(p).some(f=>f.tag==='Ticket')?'🎫 Tickets':'📎 Files'} (${nf})</button>`:`<label class="btn sm soft" style="cursor:pointer">🎫 Add ticket<input type="file" multiple hidden data-upown="p:${p.id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label>`}<button class="btn sm soft" data-editpay="${p.id}">✏️ Edit</button><button class="btn sm wa" data-shp="${p.id}">🟢 Share</button>${b?'':`<button class="btn sm soft" data-mkbk="${p.id}" title="This was an advance — mark the vendor as booked">🤝 Mark booked</button>`}</div>
     </div></div>`;}
 
 /* ================= QUOTES ================= */
@@ -1363,6 +1400,9 @@ function renderShareView(P){
   const hero=(icon,title,sub,big,bigLabel,tags='')=>`<div class="vd-hero"><div class="who"><div class="av" style="background:rgba(255,255,255,.18);font-size:24px">${icon}</div><div style="min-width:0"><h2>${esc(title)}</h2><div class="cat">${sub}</div></div></div><div class="vd-total"><div><small>${bigLabel}</small><b>${big}</b></div><div class="vd-tags">${tags}</div></div></div>`;
   const prog=(paid,amt)=>`<div class="track" style="height:12px;margin:6px 0 4px"><i class="p" style="width:${amt?Math.min(100,paid/amt*100):0}%"></i></div>`;
   if(P.t==='q')return renderQuoteView(P);
+  if(P.t==='t'){const L=P.L||[];const ds=[...new Set(L.map(l=>l[6]).filter(Boolean))].sort();
+    return hero('🚆',P.n,esc(P.g||''),`${L.length}`,L.length===1?'Journey':'Journeys',ds.map(d=>`<span>📅 ${fmtDate(d)}</span>`).join(''))+
+    `<div class="vd-main">${L.map((l,i)=>tpassHTML(l,i,P.att)).join('')}${P.no?`<div class="card"><h2>📝 Note</h2><p style="margin:0;white-space:pre-wrap">${esc(P.no)}</p></div>`:''}</div>`;}
   if(P.t==='c'){const max=Math.max(1,...P.rows.map(r=>r[1]));const best=P.rows.find(r=>r[1]>0);
     return hero(P.gi,P.gt+' quotations',`${P.rows.length} vendor${P.rows.length===1?'':'s'} compared`,best?inr(best[1]):'—','Lowest quotation',best?`<span>🏆 ${esc(best[0])}</span>`:'')+
     `<div class="vd-main"><div class="card cmp"><h2>All quotations</h2>${P.rows.map((r,i)=>`<div class="row ${i===0&&r[1]?'me':''}"><span class="nm">${esc(r[0])}</span><div class="bar"><i style="width:${r[1]/max*100}%"></i></div><span>${r[1]?inr(r[1]):'—'}</span></div>`).join('')}</div>
@@ -1390,7 +1430,7 @@ let SVB=null,SVK=null,SVRAW='',SVP=null;const SATT={};
 function showSharedPayload(P,link){
   document.body.classList.add('viewmode');
   SVB=P?{title:P.T||'WedPlanner',sub:P.ST||''}:null;applyBrand();
-  const kind={q:'Quotation',c:'Quotation comparison',b:'Booking',p:'Payment receipt',s:'Shopping list',h:'Budget summary'}[P&&P.t]||'Shared';
+  const kind={q:'Quotation',c:'Quotation comparison',b:'Booking',p:'Payment receipt',s:'Shopping list',h:'Budget summary',t:'Travel tickets'}[P&&P.t]||'Shared';
   $('svTag').innerHTML=P?`<span>🔗 ${kind}</span><span>Read-only</span>${P.dt?`<span>${new Date(P.dt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>`:''}`:'';
   $('shareView').innerHTML=P?renderShareView(P)+`<p class="muted sv-note">Shared from ${esc(P.T||'WedPlanner')} · details as of ${P.dt?new Date(P.dt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'}</p>`
     :`<div class="card empty"><b>🔗</b>This link is not available. It may be incomplete, or it was just created — try again in a moment, or ask the sender to share again.</div>`;
@@ -1398,7 +1438,7 @@ function showSharedPayload(P,link){
   if(P&&P.att&&P.att.length){
     const A=P.att.map((a,i)=>({...a,i})),imgs=A.filter(a=>a.k==='image'),vids=A.filter(a=>a.k==='video'),docs=A.filter(a=>a.k!=='image'&&a.k!=='video');
     const cap=a=>`${a.g?`<b>${esc(a.g)}</b> · `:''}${esc(a.n)}${a.sz?' · '+fmtSize(a.sz):''}`;
-    const html=`<div class="card sv-media"><div class="head"><h2>📎 Attachments</h2><span class="muted">${[imgs.length&&imgs.length+' photo'+(imgs.length>1?'s':''),vids.length&&vids.length+' video'+(vids.length>1?'s':''),docs.length&&docs.length+' document'+(docs.length>1?'s':'')].filter(Boolean).join(' · ')}</span></div>
+    const html=`<div class="card sv-media"><div class="head"><h2>${P.t==='t'?'🎫 Ticket copies':'📎 Attachments'}</h2><span class="muted">${[imgs.length&&imgs.length+' photo'+(imgs.length>1?'s':''),vids.length&&vids.length+' video'+(vids.length>1?'s':''),docs.length&&docs.length+' document'+(docs.length>1?'s':'')].filter(Boolean).join(' · ')}</span></div>
       ${imgs.length?`<div class="sv-gallery">${imgs.map(a=>`<figure class="sv-ph" data-satt="${a.i}" title="Tap to enlarge"><div class="ph-load">⏳</div><figcaption>${cap(a)}</figcaption></figure>`).join('')}</div>`:''}
       ${vids.map(a=>`<div class="sv-vid" data-vbox="${a.i}">${(a.sz||0)<=20e6?'<div class="ph-load" style="aspect-ratio:16/9;background:#111;color:#bbb">⏳ Loading video…</div>':`<button type="button" class="sv-play" data-vplay="${a.i}">▶<small>Tap to load video (${fmtSize(a.sz)})</small></button>`}<div class="cap">${cap(a)}</div></div>`).join('')}
       ${docs.map(a=>`<div class="sv-doc"><div class="cap" style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span>${a.k==='pdf'?'📄':'📎'} ${cap(a)}</span><span class="tools"><button type="button" class="btn sm soft" data-satt="${a.i}">Open</button><button type="button" class="btn sm soft" data-sattdl="${a.i}">⬇ Download</button></span></div>${a.k==='pdf'&&innerWidth>=700?`<iframe data-pdf="${a.i}" title="${esc(a.n)}"></iframe>`:''}</div>`).join('')}
@@ -1460,7 +1500,7 @@ async function makeLink(P,files=[]){
           const fct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:fiv},key,await blob.arrayBuffer()));
           const fn=`${id}-${k}`;let fr=null,err='';
           for(let tr=0;tr<2&&!(fr&&fr.ok);tr++){try{fr=await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${SHARE_REPO}/contents/s/${fn}.bin`,{method:'PUT',headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'share file',content:b64enc(fct)})});if(!fr.ok)err='GitHub error '+fr.status;}catch(e){err='upload interrupted (connection or file too large)';}}
-          if(fr&&fr.ok)P.att.push({n:f.name,ty:f.type,k:f.kind,g:f.tag,f:fn,iv:b64enc(fiv),sz:blob.size});else ATT_FAIL.push({n:f.name,why:err});
+          if(fr&&fr.ok)P.att.push({n:f.name,ty:f.type,k:f.kind,g:f.tag,lg:f.lg,f:fn,iv:b64enc(fiv),sz:blob.size});else ATT_FAIL.push({n:f.name,why:err});
         }}
       const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(P))));
       const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${SHARE_REPO}/contents/s/${id}.json`,{method:'PUT',headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},
@@ -1477,24 +1517,25 @@ async function shareFlow(text,P,extra={}){
   toast('Preparing link…');
   const files=extra.files||[];ATT_FAIL=[];
   const PR=(extra.proofs||[]).filter(hasProof);const proofF=[];for(const p of PR){const b=await proofBlob(p);if(b)proofF.push(new File([b],proofName(p),{type:b.type||'image/jpeg'}));}
+  for(const f of (extra.direct||[])){try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:f.type||b.type}));}catch(e){}}
   let extraN=0;for(const p of (extra.proofs||[])){for(const f of pFiles(p)){if(f.kind==='video')continue;extraN++;try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:b.type||f.type}));}catch(e){}}}
   const {link,short}=await makeLink(P,files);
   if(files.length&&short)text=text.replace('\n\n➜',`\n📎 ${(P.att||[]).length} attachment${(P.att||[]).length===1?'':'s'} included\n\n➜`);
   const msg=waClean(text.replace('{LINK}',link));
-  const wa='https://wa.me/?text='+encodeURIComponent(msg);
+  const wa='https://wa.me/'+(extra.phone?normPhone(extra.phone).replace('+',''):'')+'?text='+encodeURIComponent(msg);
   openSheet('Ready to share',`<div class="full">
     <div style="white-space:pre-wrap;background:var(--surface2);border-radius:14px;padding:12px;font-size:14px;max-height:240px;overflow:auto;word-break:break-word">${esc(msg)}</div>
     ${!short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments can only be included with short links.</p>`:''}
     ${short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments included: <b>${(P.att||[]).length} of ${files.length}</b>${(P.att||[]).length?' — '+P.att.map(a=>esc(a.n)).join(', '):''}</p>`:''}
     ${ATT_FAIL.length?`<p style="margin:8px 0 0;color:var(--bad);font-size:13px">⚠️ Not included:<br>${ATT_FAIL.map(f=>`• ${esc(f.n)} — ${esc(f.why)}`).join('<br>')}</p>`:''}
     ${!short?`<p class="muted" style="margin:10px 0 0">ℹ️ Long link used — ${syOn()?`short links need a public repo named <b>${SHARE_REPO}</b> that your token can write to (see More → Short share links).`:'connect GitHub auto-save to get short links.'}</p>`:''}
-    ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>/^image\//.test(f.type)?`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:`<div style="width:64px;height:64px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.1;padding:4px;overflow:hidden;background:var(--surface2)"><span><span style="font-size:22px">📄</span><br>${esc(f.name.slice(0,14))}</span></div>`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
+    ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>/^image\//.test(f.type)?`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:`<div style="width:64px;height:64px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.1;padding:4px;overflow:hidden;background:var(--surface2)"><span><span style="font-size:22px">📄</span><br>${esc(f.name.slice(0,14))}</span></div>`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">${extra.tickets?`Ticket${proofF.length>1?'s are':' is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp files too, tap <b>🎫 Send tickets</b> after sending the message.</p><p hidden>`:''}Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
     ${PR.length+extraN>proofF.length?`<p style="margin:6px 0 0;color:var(--bad);font-size:13px">⚠️ ${PR.length+extraN-proofF.length} payment cop${PR.length+extraN-proofF.length>1?'ies':'y'} couldn’t be loaded — open the payment on the device where it was added so it uploads.</p>`:''}
     <div class="tools" style="margin-top:12px">
-      <a class="btn wa" href="${wa}" target="_blank" rel="noopener">🟢 Send on WhatsApp</a>
+      <a class="btn wa" href="${wa}" target="_blank" rel="noopener">🟢 ${extra.phone?'Send to guest on WhatsApp':'Send on WhatsApp'}</a>${extra.phone?`<a class="btn soft" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Choose chat</a>`:''}
       <button type="button" class="btn soft" id="sfCopy">📋 Copy</button>
       ${navigator.share?'<button type="button" class="btn soft" id="sfMore">📤 Other apps</button>':''}
-      ${proofF.length?`<button type="button" class="btn" id="sfImg">📎 Send ${proofF.some(f=>!/^image\//.test(f.type))?"copies & tickets":"payment cop"+(proofF.length>1?"ies":"y")} (${proofF.length})</button>`:''}
+      ${proofF.length?`<button type="button" class="btn" id="sfImg">${extra.tickets?'🎫 Send tickets':'📎 Send '+(proofF.some(f=>!/^image\//.test(f.type))?"copies & tickets":"payment cop"+(proofF.length>1?"ies":"y"))} (${proofF.length})</button>`:''}
     </div></div>`,()=>{},'Done');
   $('sfCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied');}catch(e){prompt('Copy',msg);}};
   if($('sfMore'))$('sfMore').onclick=async()=>{try{await navigator.share({text:msg});}catch(e){}};
@@ -2190,9 +2231,60 @@ function sheetList(id){const l=id?S.shop.lists.find(x=>x.id===id):{title:'',icon
   openSheet(id?'Edit list':'New shopping list',field('title','List name','text',l.title,{full:1,req:1,ph:'e.g. Bride gifts, Decoration items'})+field('icon','Icon','select',l.icon,{options:ICONS})+field('cat','Count spending under','select',id?l.cat:'__same',{options:[{v:'__same',t:'(same as name)'},...allCats()]}),
   d=>{const title=d.title.trim(),o={title,icon:d.icon,cat:d.cat==='__same'?title:d.cat};if(id)Object.assign(l,o);else{const nid=uid();S.shop.lists.push({id:nid,...o});UI.sl=nid;}save();render();toast(id?'List updated':'List added');});}
 
+/* ================= GUEST TRAVEL TICKETS ================= */
+const TMODES={Train:'🚆',Bus:'🚌',Flight:'✈️',Car:'🚗',Other:'🧳'};
+const legArr=l=>[l.dir||'',l.mode||'Train',l.no||'',l.name||'',l.from||'',l.to||'',l.date||'',l.dep||'',l.arr||'',l.pnr||'',l.cls||'',l.coach||'',l.seats||'',l.pax||''];
+const legFiles=l=>(S.files||[]).filter(f=>f.own==='tl:'+l.id);
+function tpassHTML(a,i,att,o={}){const [dir,mode,no,name,from,to,date,dep,arr,pnr,cls,coach,seats,pax]=a;const ic=TMODES[mode]||'🧳';
+  const dcls=/down|return|ফের/i.test(dir)?'down':/up|যাওয়া/i.test(dir)?'up':'';
+  const tk=att?att.map((x,k)=>({...x,k2:k})).filter(x=>x.lg===i):[];
+  const cell=(l,v,w)=>v?`<div${w?' class="w"':''}><small>${l}</small><b>${esc(v)}</b></div>`:'';
+  return`<div class="tpass ${dcls}"><div class="tp-top"><span class="tp-dir">${dcls==='down'?'⬇':dcls==='up'?'⬆':'•'} ${esc(dir||'Journey')}</span><span class="tp-tr">${ic} ${esc([no,name].filter(Boolean).join(' · ')||mode)}</span>${date?`<span class="tp-date">${new Date(date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</span>`:''}</div>
+    <div class="tp-route"><div class="tp-st"><b>${esc(from||'—')}</b>${dep?`<big>${esc(dep)}</big>`:''}<small>Departure</small></div><div class="tp-line"><span>${ic}</span></div><div class="tp-st r"><b>${esc(to||'—')}</b>${arr?`<big>${esc(arr)}</big>`:''}<small>Arrival</small></div></div>
+    <div class="tp-cut"></div>
+    <div class="tp-grid">${cell('PNR',pnr,1)}${cell('Class',cls)}${cell('Coach',coach)}${cell(mode==='Flight'?'Seat':'Seats / berth',seats,1)}</div>
+    ${pax?`<div class="tp-pax"><small>Passengers</small>${pax.split(/\n+/).filter(x=>x.trim()).map(x=>`<div>👤 ${esc(x.trim())}</div>`).join('')}</div>`:''}
+    ${tk.length?`<div class="tp-tk">🎫 ${tk.length} ticket cop${tk.length>1?'ies':'y'} attached below</div>`:''}${o.foot||''}</div>`;}
+function renderTrips(){const el=$('tripCard');if(!el)return;const T=S.trips||[];
+  el.innerHTML=`<div class="head"><h2>🚆 Guest travel tickets</h2><button class="btn sm" data-tripnew>+ Journey</button></div>
+    <p class="hint">Train, bus or flight details with ticket copies — share with guests <b>without any payment details</b>.</p>
+    ${T.length?T.map(j=>{const nf=j.legs.reduce((a,l)=>a+legFiles(l).length,0);return`<div class="trip"><div class="trip-h"><div class="grow"><div class="nm">${esc(j.title||'Journey')}</div><div class="meta">${j.guests?'👥 '+esc(j.guests):''}${j.phone?' · 📞 '+esc(j.phone):''} · ${j.legs.length} leg${j.legs.length>1?'s':''} · 🎫 ${nf}</div></div><button class="x" data-tripdel="${j.id}" title="Delete">🗑</button></div>
+      <div class="trip-legs">${j.legs.map((l,i)=>tpassHTML(legArr(l),i,null,{foot:`<div class="tp-act"><button class="btn sm soft" data-legtk="${j.id}|${l.id}">🎫 Tickets (${legFiles(l).length})</button></div>`})).join('')}</div>
+      <div class="tools"><button class="btn sm wa" data-tripshare="${j.id}">🟢 Share with guest</button><button class="btn sm soft" data-tripedit="${j.id}">✏️ Edit</button></div></div>`;}).join(''):`<div class="empty"><b>🎫</b>No journeys yet. Add a guest's train / bus tickets (up and down) with PNR, seats and ticket copies.</div>`}`;}
+function legBlock(k,l){const id=l.id||uid();const f=(n,lab,v,ph,type='text')=>`<label class="f"><span>${lab}</span><input name="l${k}_${n}" type="${type}" value="${esc(v||'')}" placeholder="${ph||''}"></label>`;
+  return`<div class="full pbox legbox" data-leg="${k}"><div class="plhead" style="justify-content:space-between"><b>${k===0?'⬆':'⬇'} Journey ${k+1}</b><button type="button" class="x" data-legdel title="Remove this journey">✕</button></div><input type="hidden" name="l${k}_id" value="${id}">
+    <div class="fgrid">
+      <label class="f"><span>Direction</span><select name="l${k}_dir">${['Up (going)','Down (return)','Other'].map(o=>`<option ${o===(l.dir||(k===0?'Up (going)':'Down (return)'))?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label class="f"><span>Travel by</span><select name="l${k}_mode">${Object.keys(TMODES).map(o=>`<option ${o===(l.mode||'Train')?'selected':''}>${o}</option>`).join('')}</select></label>
+      ${f('no','Train / bus / flight no.',l.no,'e.g. 12810')}${f('name','Name',l.name,'e.g. Howrah Mail')}
+      ${f('from','From',l.from,'e.g. Mumbai CSMT')}${f('to','To',l.to,'e.g. Howrah (HWH)')}
+      ${f('date','Date',l.date,'','date')}${f('pnr','PNR / booking ref',l.pnr,'10-digit PNR')}
+      ${f('dep','Departure time',l.dep,'','time')}${f('arr','Arrival time',l.arr,'e.g. 06:15 (+1 day)')}
+      ${f('cls','Class',l.cls,'e.g. 3A / SL / 2S')}${f('coach','Coach',l.coach,'e.g. B2')}
+      ${f('seats','Seats / berths',l.seats,'e.g. 33 LB, 34 MB, 36 SL')}
+      <label class="f full"><span>Passengers (one per line, add seat / status if you like)</span><textarea name="l${k}_pax" rows="3" placeholder="Ramesh Adhikary – B2 33 LB – CNF&#10;Sima Adhikary – B2 34 MB – CNF">${esc(l.pax||'')}</textarea></label>
+    </div>
+    <div class="tix-bar" style="margin-top:8px"><label class="btn tix" style="cursor:pointer">🎫 Upload ticket(s)<input type="file" multiple hidden data-upown="tl:${id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label><label class="btn soft" style="cursor:pointer">📸 Photo<input type="file" hidden data-upown="tl:${id}" data-uptag="Ticket" accept="image/*" capture="environment"></label></div>
+    ${renderDocs('tl:'+id)}</div>`;}
+function sheetTrip(jid){const j=jid?S.trips.find(x=>x.id===jid):{title:'',guests:'',phone:'',note:'',legs:[{},{}]};let saved=false;const before=new Set((S.files||[]).map(f=>f.id));
+  openSheet(jid?'✏️ Edit journey':'🚆 New journey',field('title','Journey name','text',j.title,{full:1,req:1,ph:'e.g. Mama’s family — Mumbai ⇄ Howrah'})+field('guests','Guests','text',j.guests,{ph:'Who is travelling'})+field('phone','Guest WhatsApp (optional)','tel',j.phone,{ph:'to share directly'})+
+    `<div class="full" data-legs>${j.legs.map((l,k)=>legBlock(k,l)).join('')}</div><div class="full"><button type="button" class="btn sm soft" data-legadd>+ Add journey</button></div>`+
+    `<label class="f full"><span>Note for guests</span><textarea name="note" rows="2" placeholder="e.g. Reach station 30 min early. Ravi will pick you up at Howrah.">${esc(j.note||'')}</textarea></label>`,
+  d=>{const legs=[...$('sheet').querySelectorAll('[data-leg]')].map(b=>b.dataset.leg).map(k=>{const g=n=>(d[`l${k}_${n}`]||'').trim();return{id:g('id'),dir:g('dir'),mode:g('mode'),no:g('no'),name:g('name'),from:g('from'),to:g('to'),date:g('date'),dep:g('dep'),arr:g('arr'),pnr:g('pnr'),cls:g('cls'),coach:g('coach'),seats:g('seats'),pax:(d[`l${k}_pax`]||'').trim()};}).filter(l=>l.no||l.from||l.to||l.pnr||l.date||legFiles(l).length);
+    if(!legs.length){toast('Add at least one journey (train no., stations or PNR)');return false;}
+    const o={title:d.title.trim(),guests:d.guests.trim(),phone:d.phone.trim(),note:(d.note||'').trim(),legs};
+    const keep=new Set(legs.map(l=>'tl:'+l.id));if(jid){j.legs.forEach(l=>{if(!keep.has('tl:'+l.id))S.files=S.files.filter(f=>f.own!=='tl:'+l.id);});Object.assign(j,o);}else S.trips.push({id:uid(),...o});
+    saved=true;save();render();toast('Journey saved');});
+  hydrateDocs($('sheet'));
+  $('dlg').addEventListener('close',()=>{if(saved)return;const extra=(S.files||[]).filter(f=>!before.has(f.id)&&f.own.startsWith('tl:'));if(extra.length){if(jid){/* keep uploads on existing legs */const ids=new Set(j.legs.map(l=>'tl:'+l.id));S.files=S.files.filter(f=>before.has(f.id)||!f.own.startsWith('tl:')||ids.has(f.own));}else S.files=S.files.filter(f=>before.has(f.id)||!f.own.startsWith('tl:'));save();}},{once:true});}
+function tripText(j){const ic=m=>TMODES[m]||'🧳';
+  return `*🎫 Travel tickets — ${j.title}*${j.guests?`\n👥 ${j.guests}`:''}\n\n`+j.legs.map(l=>`*${/down|return/i.test(l.dir)?'⬇':'⬆'} ${l.dir||'Journey'}*\n${ic(l.mode)} ${[l.no,l.name].filter(Boolean).join(' ')}\n${l.from||''} → ${l.to||''}\n📅 ${l.date?fmtDate(l.date):''}${l.dep?' · dep '+l.dep:''}${l.arr?' · arr '+l.arr:''}${l.pnr?`\nPNR: *${l.pnr}*`:''}${l.cls||l.coach||l.seats?`\n${[l.cls,l.coach&&'Coach '+l.coach,l.seats&&'Seats '+l.seats].filter(Boolean).join(' · ')}`:''}`).join('\n\n')+(j.note?`\n\n📝 ${j.note}`:'')+`\n\n➜ Tickets & details:\n{LINK}`;}
+function shareTrip(jid){const j=S.trips.find(x=>x.id===jid);if(!j)return;
+  const files=[];const direct=[];j.legs.forEach((l,i)=>legFiles(l).forEach(f=>{direct.push(f);files.push({name:f.name,type:f.type,kind:f.kind,tag:`${(l.dir||'Journey').replace(/\s*\(.*\)/,'')} · ${[l.no,l.pnr&&'PNR '+l.pnr].filter(Boolean).join(' · ')||'Ticket'}`,lg:i,size:f.size,ref:f.ref,get:()=>fileBlob(f)});}));
+  return shareFlow(tripText(j),{t:'t',n:j.title,g:j.guests,no:j.note,L:j.legs.map(legArr)},{files,direct,phone:j.phone,tickets:1});}
 /* ================= PAYMENTS ================= */
 function stageList(b,ST){return`<div class="stages">${ST.map((x,k)=>`<div class="stg ${x.done?'done':x.late?'late':x.paid?'part':''}"><span class="dot">${x.done?'✓':k+1}</span><div class="grow"><div class="nm">${esc(x.label)} <b>${inr(x.amt)}</b></div><div class="meta">${x.done?`Paid${x.pdate?' '+fmtDate(x.pdate):''}`:x.paid?`${inr(x.paid)} paid · ${inr(x.left)} left`:'Not paid'}${!x.done&&x.due?` · ${x.late?'<span class="neg">overdue</span>':'by'} ${fmtDate(x.due)}`:''}</div></div>${x.done?'':`<button class="btn sm ${x===ST.find(y=>!y.done)?'':'soft'}" data-paystg="${b.id}|${x.id}">Pay</button>`}</div>`).join('')}</div>`;}
-function renderPay(){
+function renderPay(){renderTrips();
   $('bookList').innerHTML=S.bookings.length?S.bookings.map(b=>{const pd=paidFor(b.id),bal=b.amt-pd,pc=b.amt?Math.min(100,pd/b.amt*100):0,due=bDue(b),late=bal>0&&due&&due<today(),ST=stagesOf(b),nx=ST.find(x=>!x.done);
     return`<div class="item" style="flex-wrap:wrap"><div class="av" style="background:${colorFor(b.cat)}">${esc(initials(b.name))}</div><div class="grow"><div class="nm">${esc(b.name)}</div><div class="meta">${esc(b.cat)}${b.phone?` · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`:''}${due&&bal>0?` · ${late?'<span class="neg">overdue</span>':'due'} ${fmtDate(due)}`:''}${nx?` · next: <b>${esc(nx.label)}</b>`:''}</div></div>
       <div class="amt">${bal<=0?'<span class="pill ok">✓ Paid</span>':`<span class="pill due">${inr(bal)} due</span>`}<div class="muted">${inr(pd)} / ${inr(b.amt)}</div></div>
@@ -2255,6 +2347,13 @@ document.addEventListener('click',e=>{
   if(d.act==='addPay')return sheetPayment();
   if(d.gobook){if($('vdlg').open)$('vdlg').close();goTab('pay');setTimeout(()=>{const el=document.querySelector(`[data-pay="${d.gobook}"],[data-editbook="${d.gobook}"]`);const it=el&&el.closest('.item');if(it){it.scrollIntoView({block:'center',behavior:'smooth'});it.classList.add('flash');setTimeout(()=>it.classList.remove('flash'),1600);}},120);return;}
   if(d.goqg){UI.qg=d.goqg;goTab('quotes');return;}
+  if(d.tripnew!==undefined)return sheetTrip();
+  if(d.tripedit)return sheetTrip(d.tripedit);
+  if(d.tripshare)return shareTrip(d.tripshare);
+  if(d.tripdel){const j=S.trips.find(x=>x.id===d.tripdel);return ask(`Delete journey “${j.title}” and its ticket copies?`).then(()=>{const ids=new Set(j.legs.map(l=>'tl:'+l.id));S.files=S.files.filter(f=>!ids.has(f.own));S.trips=S.trips.filter(x=>x!==j);save();render();toast('Journey deleted');});}
+  if(d.legtk){const[jid,lid]=d.legtk.split('|');const j=S.trips.find(x=>x.id===jid),l=j&&j.legs.find(x=>x.id===lid);if(!l)return;openSheet(`🎫 Tickets — ${esc(l.dir||'Journey')} ${esc(l.no||'')}`,`<div class="full"><div class="tix-bar"><label class="btn tix" style="cursor:pointer">🎫 Upload ticket(s)<input type="file" multiple hidden data-upown="tl:${l.id}" data-uptag="Ticket" accept="image/*,application/pdf,.pdf"></label></div>${renderDocs('tl:'+l.id)}</div>`,()=>{},'Done');hydrateDocs($('sheet'));return;}
+  if(d.legadd!==undefined){const box=$('sheet').querySelector('[data-legs]');const k=Math.max(-1,...[...box.querySelectorAll('[data-leg]')].map(b=>+b.dataset.leg))+1;box.insertAdjacentHTML('beforeend',legBlock(k,{dir:'Other'}));return;}
+  if(d.legdel!==undefined){const b=t.closest('[data-leg]');const own=b.querySelector('[data-upown]').dataset.upown;if((S.files||[]).some(f=>f.own===own)&&!confirm('Remove this journey and its uploaded tickets?'))return;b.remove();return;}
   if(d.pay)return sheetPayment(d.pay);
   if(d.paystg){const[bid,sid]=d.paystg.split('|');return sheetPayment(bid,null,{stage:sid});}
   if(d.pladd!==undefined){const g=$('sheet').querySelector('[data-plgrid]');const n=Math.max(-1,...[...g.querySelectorAll('[name^=pl_l]')].map(i=>+i.name.slice(4)))+1;g.insertAdjacentHTML('beforeend',planRow(n,{}));plSum();return;}
@@ -2262,6 +2361,7 @@ document.addEventListener('click',e=>{
   if(d.editbook)return sheetBooking({},d.editbook);
   if(d.delbook){const id=d.delbook;return ask('Remove this booking? Its payments stay in the history.').then(()=>{S.bookings=S.bookings.filter(b=>b.id!==id);S.payments.forEach(p=>{if(p.to===id)p.to='';});save();render();});}
   if(d.editpay)return sheetPayment('',d.editpay);
+  if(d.mkbk)return sheetPayment('',d.mkbk,{mkbook:1});
   if(d.delpay){const id=d.delpay,pp=S.payments.find(x=>x.id===id);return ask(`Delete payment of ${inr(pp?pp.amt:0)}${pp&&pp.date?' on '+fmtDate(pp.date):''}?`).then(()=>{S.payments=S.payments.filter(p=>p.id!==id);save();render();toast('Deleted');});}
   if(d.chip){UI.payFilter=d.chip;renderPay();}
   if(d.pview){UI.payView=d.pview;renderPay();return;}
@@ -2486,7 +2586,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&syOn()&&!syBusy&&!SY.dirty)syPull();},60000);
 
 /* ================= RENDER ================= */
-function render(){applyBrand();if(typeof renderNotify==='function')renderNotify();if(typeof renderPlans==='function')renderPlans();if(typeof renderRem==='function')renderRem();if(typeof pvRefreshIfChanged==='function')pvRefreshIfChanged();$('budget').value=S.budget;renderCountdown();renderHome();renderQuotes();renderShop();renderPay();}
+function render(){if(autoLinkBookings())save();applyBrand();if(typeof renderNotify==='function')renderNotify();if(typeof renderPlans==='function')renderPlans();if(typeof renderRem==='function')renderRem();if(typeof pvRefreshIfChanged==='function')pvRefreshIfChanged();$('budget').value=S.budget;renderCountdown();renderHome();renderQuotes();renderShop();renderPay();}
 render();
 (function(){
   if(/^#(v|s)=/.test(location.hash)){openSharedHash();if(syOn())syPull();else setSyncStatus('off');return;}
