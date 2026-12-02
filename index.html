@@ -790,7 +790,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-h</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-i</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1477,7 +1477,7 @@ async function shareFlow(text,P,extra={}){
   toast('Preparing link…');
   const files=extra.files||[];ATT_FAIL=[];
   const PR=(extra.proofs||[]).filter(hasProof);const proofF=[];for(const p of PR){const b=await proofBlob(p);if(b)proofF.push(new File([b],proofName(p),{type:b.type||'image/jpeg'}));}
-  let extraN=0;for(const p of (extra.proofs||[])){for(const f of pFiles(p)){if(f.kind!=='image')continue;extraN++;try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:b.type||f.type}));}catch(e){}}}
+  let extraN=0;for(const p of (extra.proofs||[])){for(const f of pFiles(p)){if(f.kind==='video')continue;extraN++;try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:b.type||f.type}));}catch(e){}}}
   const {link,short}=await makeLink(P,files);
   if(files.length&&short)text=text.replace('\n\n➜',`\n📎 ${(P.att||[]).length} attachment${(P.att||[]).length===1?'':'s'} included\n\n➜`);
   const msg=waClean(text.replace('{LINK}',link));
@@ -1488,18 +1488,17 @@ async function shareFlow(text,P,extra={}){
     ${short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments included: <b>${(P.att||[]).length} of ${files.length}</b>${(P.att||[]).length?' — '+P.att.map(a=>esc(a.n)).join(', '):''}</p>`:''}
     ${ATT_FAIL.length?`<p style="margin:8px 0 0;color:var(--bad);font-size:13px">⚠️ Not included:<br>${ATT_FAIL.map(f=>`• ${esc(f.n)} — ${esc(f.why)}`).join('<br>')}</p>`:''}
     ${!short?`<p class="muted" style="margin:10px 0 0">ℹ️ Long link used — ${syOn()?`short links need a public repo named <b>${SHARE_REPO}</b> that your token can write to (see More → Short share links).`:'connect GitHub auto-save to get short links.'}</p>`:''}
-    ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
+    ${proofF.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${proofF.map(f=>/^image\//.test(f.type)?`<img src="${URL.createObjectURL(f)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`:`<div style="width:64px;height:64px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:10px;line-height:1.1;padding:4px;overflow:hidden;background:var(--surface2)"><span><span style="font-size:22px">📄</span><br>${esc(f.name.slice(0,14))}</span></div>`).join('')}</div><p class="muted" style="margin:6px 0 0;font-size:12.5px">Payment cop${proofF.length>1?'ies are':'y is'} inside the link${short?'':' (only with short links)'}. To send ${proofF.length>1?'them':'it'} as WhatsApp photo${proofF.length>1?'s':''} too, tap <b>📎 Send payment cop${proofF.length>1?'ies':'y'}</b> after sending the message.</p>`:''}
     ${PR.length+extraN>proofF.length?`<p style="margin:6px 0 0;color:var(--bad);font-size:13px">⚠️ ${PR.length+extraN-proofF.length} payment cop${PR.length+extraN-proofF.length>1?'ies':'y'} couldn’t be loaded — open the payment on the device where it was added so it uploads.</p>`:''}
     <div class="tools" style="margin-top:12px">
       <a class="btn wa" href="${wa}" target="_blank" rel="noopener">🟢 Send on WhatsApp</a>
       <button type="button" class="btn soft" id="sfCopy">📋 Copy</button>
       ${navigator.share?'<button type="button" class="btn soft" id="sfMore">📤 Other apps</button>':''}
-      ${proofF.length?`<button type="button" class="btn" id="sfImg">📎 Send payment cop${proofF.length>1?'ies ('+proofF.length+')':'y'}</button>`:''}
+      ${proofF.length?`<button type="button" class="btn" id="sfImg">📎 Send ${proofF.some(f=>!/^image\//.test(f.type))?"copies & tickets":"payment cop"+(proofF.length>1?"ies":"y")} (${proofF.length})</button>`:''}
     </div></div>`,()=>{},'Done');
   $('sfCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied');}catch(e){prompt('Copy',msg);}};
   if($('sfMore'))$('sfMore').onclick=async()=>{try{await navigator.share({text:msg});}catch(e){}};
-  if($('sfImg'))$('sfImg').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:proofF})){try{await navigator.share({files:proofF,text:msg});}catch(e){try{await navigator.share({files:proofF});}catch(e2){}}return;}
-    proofF.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();},i*400));toast(`Saved ${proofF.length} image${proofF.length>1?'s':''} — attach in WhatsApp`);};
+  if($('sfImg'))$('sfImg').onclick=()=>shareFilesNow(proofF,msg);
 }
 
 $('shTest').onclick=async()=>{const r=$('shRes');if(!syOn()){r.textContent='Connect GitHub auto-save first.';return;}r.textContent='Testing…';SHORT_FAIL=null;
@@ -1723,15 +1722,25 @@ async function uploadFiles(){
   }
 }
 async function ghDelete(path){try{const m=await gh('GET',path);if(!m.ok)return;const j=await m.json();await gh('DELETE',path,{message:'Delete file',sha:j.sha});}catch(e){}}
+/* share files to WhatsApp / other apps; PDFs included. If the browser lost the tap while loading, ask for one more tap. */
+function fixType(f){if(f.type)return f;const ext=(f.name.split('.').pop()||'').toLowerCase();const t={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic'}[ext]||'application/octet-stream';return new File([f],f.name,{type:t});}
+function dlFiles(files){files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();},i*400));}
+async function shareFilesNow(files,text,again=true){files=files.map(fixType);
+  const can=x=>navigator.canShare&&navigator.canShare({files:x});
+  let set=files,rest=[];
+  if(!can(set)){const ok=files.filter(f=>can([f]));if(ok.length&&can(ok)){set=ok;rest=files.filter(f=>!ok.includes(f));}else{dlFiles(files);toast(`Saved ${files.length} file${files.length>1?'s':''} — attach in WhatsApp (📎 → Document)`);return;}}
+  try{await navigator.share(text?{files:set,text}:{files:set});}
+  catch(e){if(e&&e.name==='AbortError')return;
+    if(e&&e.name==='NotAllowedError'&&again){openSheet('📎 Ready to send',`<div class="full"><p style="margin:0 0 10px">${files.length} file${files.length>1?'s':''} ready: ${files.map(f=>esc(f.name)).join(', ')}</p><button type="button" class="btn wa" id="shNow">🟢 Send to WhatsApp / other apps</button></div>`,()=>{},'Close');$('shNow').onclick=()=>shareFilesNow(files,text,false);return;}
+    try{await navigator.share({files:set});}catch(e2){if(e2&&e2.name==='AbortError')return;dlFiles(files);toast('Saved — attach in WhatsApp (📎 → Document)');return;}}
+  if(rest.length){dlFiles(rest);toast(`${rest.length} file${rest.length>1?'s':''} couldn’t be shared directly — saved to attach in WhatsApp`);}}
 async function fileAction(kind,id){
   const f=S.files.find(x=>x.id===id);if(!f)return;
   if(kind==='del'){return ask(`Delete “${f.name}”?`).then(async()=>{S.files=S.files.filter(x=>x.id!==id);try{await idb.del(id);}catch(e){}if(FURL[id]){URL.revokeObjectURL(FURL[id]);delete FURL[id];}const ref=f.ref;save();refreshDocs(f.own);if(ref&&syOn())ghDelete(ref);toast('Deleted');});}
   toast('Opening…');const url=await fileURL(f);if(!url)return toast(syOn()?'Could not load this file':'This file is on another device — turn on GitHub auto-save to see it here');
   if(kind==='open'){if(f.kind==='image'||f.kind==='video')return viewMedia(url,f.kind,f.name);const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download=f.name;a.click();}return;}
   if(kind==='dl'){const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();return;}
-  if(kind==='share'){const b=await fileBlob(f);const file=new File([b],f.name,{type:f.type});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:`${f.tag}: ${f.name}`});}catch(e){}}
-    else{const a=document.createElement('a');a.href=url;a.download=f.name;a.click();toast('Downloaded — attach it in WhatsApp');}}
+  if(kind==='share'){const b=await fileBlob(f);if(!b)return toast('Could not load this file');return shareFilesNow([new File([b],f.name,{type:f.type||b.type})],`${f.tag}: ${f.name}`);}
 }
 document.addEventListener('change',e=>{
   if(e.target.dataset.upown){addFiles(e.target.dataset.upown,e.target.files,e.target.dataset.uptag);e.target.value='';}
@@ -2118,7 +2127,7 @@ async function notifyEv(type,o){
       openSheet('📣 Send update on WhatsApp',`<div class="full"><div style="white-space:pre-wrap;background:var(--surface2);border-radius:14px;padding:12px;font-size:14px;max-height:200px;overflow:auto">${esc(msg)}</div>
         <div class="tools" style="margin-top:12px">${manual.map(r=>`<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${normPhone(r.phone).replace('+','')}?text=${encodeURIComponent(msg)}" data-nlog="${esc(r.name)}">🟢 ${esc(r.name)}</a>`).join('')}</div>
         ${pf?`<div style="display:flex;gap:10px;align-items:center;margin-top:10px"><img src="${URL.createObjectURL(pf)}" style="width:56px;height:56px;object-fit:cover;border-radius:10px" alt=""><button type="button" class="btn soft" id="nfImg">📎 Send payment copy</button></div>`:''}<p class="muted" style="margin:10px 0 0">Tap each name to open WhatsApp with the message ready, then press Send.${pf?' The payment copy is inside the Details link; use 📎 to also send it as a photo.':''}</p></div>`,()=>{},'Done');
-      if(pf&&$('nfImg'))$('nfImg').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[pf]})){try{await navigator.share({files:[pf],text:msg});}catch(e){try{await navigator.share({files:[pf]});}catch(e2){}}}else{const a=document.createElement('a');a.href=URL.createObjectURL(pf);a.download=pf.name;a.click();toast('Saved — attach it in WhatsApp');}};
+      if(pf&&$('nfImg'))$('nfImg').onclick=()=>shareFilesNow([pf],msg);
       $('sheet').querySelectorAll('[data-nlog]').forEach(a=>a.addEventListener('click',()=>logNoti(msg,'tap → '+a.dataset.nlog)));
     },300);
   }
