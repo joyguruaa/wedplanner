@@ -177,6 +177,12 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .bk-tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:12px;border-radius:16px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--good) 45%,var(--line));border-left:5px solid var(--good)}
 .bk-tile:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}.bk-tile:focus-visible{outline:2px solid var(--gold)}
+.bk-tile{position:relative}.bk-acts{position:absolute;right:8px;bottom:8px;display:flex;gap:2px;opacity:.55}.bk-tile:hover .bk-acts{opacity:1}.bk-acts .x{font-size:13px;padding:4px 6px}
+.bk-sub{padding-right:56px}
+.dup-warn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px dashed var(--gold);font-size:13px}.dup-warn span{flex:1;min-width:180px}
+.vd-hero:has(.vd-hbtns) .who{padding-right:140px}@media(max-width:600px){.vd-hero:has(.vd-hbtns) .who{padding-right:0;padding-top:34px}}
+@media(max-width:600px){.vd-actions .btn{flex:0 0 auto;padding:10px 12px;font-size:13px}}
+.vd-hbtns{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:3}.vd-hbtns .x{position:static!important}
 .bk-top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.bk-ic{font-size:16px}.bk-cat{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
 .bk-tile.done .bk-badge{background:var(--good);color:#fff}
@@ -781,7 +787,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-e</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-f</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1195,13 +1201,16 @@ function renderBookedHome(){const el=$('bookedCard');if(!el)return;
   const open=S.groups.filter(g=>S.vendors.some(v=>v.group===g.id)&&!groupBooked(g.id).length);
   if(!B.length&&!open.length){el.style.display='none';return;}el.style.display='';
   const tot=B.reduce((a,b)=>a+b.amt,0),pd=B.reduce((a,b)=>a+paidFor(b.id),0);
+  const dups=S.groups.map(g=>({g,list:groupBooked(g.id)})).filter(x=>x.list.length>1).map(x=>({...x,merge:[...x.list].sort((a,b)=>paidFor(a.b.id)-paidFor(b.b.id))[0].v.id}));
   el.innerHTML=`<div class="head"><h2>✅ Booked vendors</h2><span class="muted">${B.length} booked · ${inr(tot)} · ${inr(pd)} paid</span></div>
     ${B.length?`<div class="bk-grid">${B.map(b=>{const p=paidFor(b.id),left=b.amt-p,nx=nextStage(b),pc=b.amt?Math.min(100,p/b.amt*100):0,v=b.vid&&S.vendors.find(x=>x.id===b.vid),G=v?GR(v.group):null;
-      return`<button class="bk-tile ${left<=0?'done':''}" ${v?`data-openv="${v.id}"`:`data-gobook="${b.id}"`}>
+      return`<div class="bk-tile ${left<=0?'done':''}" role="button" tabindex="0" ${v?`data-openv="${v.id}"`:`data-gobook="${b.id}"`}>
+        <div class="bk-acts">${v?`<button class="x" data-editv="${v.id}" title="Edit / rename / merge">✏️</button><button class="x" data-delv="${v.id}" title="Delete">🗑</button>`:`<button class="x" data-editbook="${b.id}" title="Edit">✏️</button><button class="x" data-delbook="${b.id}" title="Delete">🗑</button>`}</div>
         <div class="bk-top"><span class="bk-ic">${G?G.icon:'🤝'}</span><span class="bk-cat">${esc(G?G.title:b.cat)}</span><span class="bk-badge">${left<=0?'✓ Paid':'Booked'}</span></div>
         <div class="bk-nm">${esc(b.name)}</div><div class="bk-amt">${inr(b.amt)}</div>
         <div class="track"><i class="p" style="width:${pc}%"></i></div>
-        <div class="bk-sub">${left<=0?'Fully paid':`${inr(p)} paid · <b>${inr(left)}</b> left`}${nx&&left>0?`<br>Next: ${esc(nx.label)} ${inr(nx.left)}${nx.due?' · '+fmtDate(nx.due):''}`:''}</div></button>`;}).join('')}</div>`:''}
+        <div class="bk-sub">${left<=0?'Fully paid':`${inr(p)} paid · <b>${inr(left)}</b> left`}${nx&&left>0?`<br>Next: ${esc(nx.label)} ${inr(nx.left)}${nx.due?' · '+fmtDate(nx.due):''}`:''}</div></div>`;}).join('')}</div>`:''}
+    ${dups.map(d=>`<div class="dup-warn">⚠️ <span><b>${d.list.length} ${esc(d.g.title)}s booked</b> — ${d.list.map(x=>esc(x.v.name)).join(' & ')}. Same vendor entered twice?</span><button class="btn sm" data-editv="${d.merge}">🔗 Merge</button></div>`).join('')}
     ${open.length?`<div class="bk-open"><span class="muted">Still to book:</span> ${open.map(g=>`<button class="chip" data-goqg="${g.id}">${g.icon} ${esc(g.title)}</button>`).join('')}</div>`:''}`;}
 function renderHome(){
   const T=totals(),pct=S.budget?Math.min(1,T.cost/S.budget):0,ppct=S.budget?Math.min(1,T.paid/S.budget):0,C=2*Math.PI*42;
@@ -1542,7 +1551,7 @@ function renderQuoteView(P,o={}){
     return head+`<div class="qitem ${skip?'off':''}"><span>${esc(name)}${skip?' <span class="muted">(not in total)</span>':''}</span><span class="p">${inr(price)}${cmp===null||cmp===undefined?'':(cmp===0?'<small class="pos">✓ cheapest</small>':`<small class="neg">+${inr(cmp)}</small>`)}</span></div>`;}).join('');
   const t=P.tm||{};
   return `<div class="vd-hero">
-      ${o.close?'<button class="x" data-vclose title="Close">✕</button>':''}
+      ${o.close?`<div class="vd-hbtns">${o.vid?`<button class="x" data-editv="${o.vid}" title="Edit / rename / merge">✏️</button><button class="x" data-delv="${o.vid}" title="Delete vendor">🗑</button>`:''}<button class="x" data-vclose title="Close">✕</button></div>`:''}
       <div class="who"><div class="av" style="background:${colorFor(P.n)}">${esc(initials(P.n))}</div><div style="min-width:0"><h2>${esc(P.n)}</h2><div class="cat">${P.gi} ${esc(P.gt)} quotation</div>${P.ph?`<div class="cat">📞 ${esc(P.ph)}</div>`:''}</div></div>
       <div class="vd-total"><div><small>Total quotation</small><b>${inr(total)}</b></div>
         <div class="vd-tags">${P.r===0&&P.rn>1?'<span>🏆 Cheapest</span>':P.r>0?`<span>#${P.r+1} of ${P.rn}</span><span>+${inr(P.rd)} vs cheapest</span>`:''}<span>${P.it.length} items priced</span>${P.cc&&P.rn>1?`<span>Cheapest on ${P.cc}</span>`:''}</div></div>
@@ -1560,7 +1569,7 @@ function renderQuoteView(P,o={}){
 function openVendor(vid){
   const v=S.vendors.find(x=>x.id===vid),P=quotePayload(vid);
   $('vdBody').innerHTML=`<div class="vd-scroll">${renderQuoteView(P,{close:true,vid,docs:`<div class="card"><h2>📎 Documents & media</h2><p class="hint">Photos, videos, quotation PDFs, agreements, bills — anything this vendor sends.</p>${renderDocs('v:'+v.id)}</div>`})}</div>
-    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn" data-qe="${v.id}">✍️ Prices</button><button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button>${bookedOf(v.id)?`<button class="btn good" data-gobook="${bookedOf(v.id).id}">✅ Booked · Payments</button>`:`<button class="btn" data-book="${v.id}">✅ Book</button>`}</div>`;
+    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn" data-qe="${v.id}">✍️ Prices</button><button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button>${bookedOf(v.id)?`<button class="btn good" data-gobook="${bookedOf(v.id).id}">✅ Booked</button>`:`<button class="btn" data-book="${v.id}">✅ Book</button>`}</div>`;
   if(!$('vdlg').open)$('vdlg').showModal();
   $('vdBody').querySelector('.vd-scroll').scrollTop=0;
   hydrateDocs($('vdBody'));
@@ -2184,7 +2193,7 @@ function renderPay(){
 /* ================= EVENTS ================= */
 document.addEventListener('click',e=>{
   const pg=e.target.closest('[data-pgrp]');if(pg&&!e.target.closest('button,a')){UI.payOpen[pg.dataset.pgrp]=!pg.parentElement.classList.contains('open');renderPay();return;}
-  const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);return;}const d=t.dataset;
+  const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);else{const gb=e.target.closest('.bk-tile[data-gobook]');if(gb){goTab('pay');}}return;}const d=t.dataset;
   if(d.qe)return quoteEntry(d.qe);
   if(d.qadd)return quickPrice(d.qadd);
   if(d.qedel){const b=t,row=b.closest('.qe-row');
@@ -2210,7 +2219,7 @@ document.addEventListener('click',e=>{
   if(d.editv)return sheetVendorEdit(d.editv);
   if(d.vmerge){const src=d.vmerge,dst=$('sheet').querySelector('[name=mergeTo]').value,A=S.vendors.find(x=>x.id===src),B=S.vendors.find(x=>x.id===dst);
     return ask(`Merge “${A.name}” into “${B.name}”? Prices, terms, documents, booking and payments move to ${B.name}; “${A.name}” is removed.`).then(()=>{mergeVendor(src,dst);toast('Merged into '+B.name);});}
-  if(d.delv){const id=d.delv,BK=bookedOf(id);return ask(BK?`This vendor is booked (${inr(BK.amt)}${paidFor(BK.id)?`, ${inr(paidFor(BK.id))} paid`:''}). Remove the vendor and its booking? Payments stay in the history.`:'Remove this vendor and all their prices?').then(()=>{S.vendors=S.vendors.filter(v=>v.id!==id);delete S.quotes[id];delete S.terms[id];if(BK){S.bookings=S.bookings.filter(b=>b!==BK);S.payments.forEach(p=>{if(p.to===BK.id)p.to='';});}save();render();toast('Vendor removed');});}
+  if(d.delv){const id=d.delv,BK=bookedOf(id);if($('vdlg').open)$('vdlg').close();return ask(BK?`This vendor is booked (${inr(BK.amt)}${paidFor(BK.id)?`, ${inr(paidFor(BK.id))} paid`:''}). Remove the vendor and its booking? Payments stay in the history.`:'Remove this vendor and all their prices?').then(()=>{S.vendors=S.vendors.filter(v=>v.id!==id);delete S.quotes[id];delete S.terms[id];if(BK){S.bookings=S.bookings.filter(b=>b!==BK);S.payments.forEach(p=>{if(p.to===BK.id)p.to='';});}save();render();toast('Vendor removed');});}
   if(d.deli){const id=d.deli;return ask(ikey(UI.qg)==='plan'?'Remove this item from both the Decorator and Event lists?':'Remove this item?').then(()=>{S.items=S.items.filter(i=>i.id!==id);save();render();});}
   if(d.act==='addBooking')return sheetBooking();
   if(d.act==='addPay')return sheetPayment();
