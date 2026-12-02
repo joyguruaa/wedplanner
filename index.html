@@ -208,7 +208,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 @media(max-width:520px){.pthumb{flex-basis:52px;height:52px}.pact .btn{padding:6px 8px;font-size:12.5px}.pcard{gap:10px}}
 .pdel{margin-left:auto;border:0;background:transparent;cursor:pointer;font-size:14px;opacity:.55;padding:4px;border-radius:8px}.pdel:hover{opacity:1;background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .btn.ghost-bad{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
-.plan{margin-top:4px;padding:12px;border-radius:14px;background:var(--surface2)}
+.pbox{margin-top:4px;padding:12px;border-radius:14px;background:var(--surface2)}
 .plhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.plhead .muted{font-size:12px}
 .plgrid{display:grid;gap:6px}.plrow{display:grid;grid-template-columns:1.2fr 1fr 1.1fr 30px;gap:6px;align-items:center}
 .plrow input{min-width:0;padding:9px 9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;color:var(--ink)}
@@ -781,7 +781,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-d</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-e</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1062,6 +1062,30 @@ $('sheet').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromE
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close();});
 
 function sheetVendor(g){openSheet(`Add ${esc(GR(g).title)} vendor`,field('name','Name','text','',{full:1,req:1,ph:GR(g).ph||'Vendor name'})+field('phone','Phone / WhatsApp','tel','',{full:1}),d=>{S.vendors.push({id:uid(),name:d.name.trim(),phone:d.phone.trim(),group:g,type:GR(g).title});save();render();toast('Vendor added');});}
+function sheetVendorEdit(vid){const v=S.vendors.find(x=>x.id===vid);if(!v)return;if($('vdlg').open)$('vdlg').close();
+  const others=S.vendors.filter(x=>x.group===v.group&&x.id!==vid),BK=bookedOf(vid);
+  openSheet(`✏️ Edit vendor`,field('name','Name','text',v.name,{full:1,req:1})+field('phone','Phone / WhatsApp','tel',v.phone||'',{full:1})+
+    field('group','Category','select',v.group,{full:1,options:S.groups.map(g=>({v:g.id,t:g.icon+' '+g.title}))})+
+    (BK?`<p class="hint full" style="margin:0">✅ Booked — the booking name changes with the vendor name.</p>`:'')+
+    (others.length?`<div class="full pbox"><div class="plhead"><b>🔗 Same vendor added twice?</b></div><p class="hint" style="margin:0 0 8px">Merge <b>${esc(v.name)}</b> into another vendor. Prices, terms, documents, booking and payments all move there, and this duplicate is removed.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select name="mergeTo" style="flex:1;min-width:160px">${others.map(o=>`<option value="${o.id}">${esc(o.name)}${bookedOf(o.id)?' (booked)':''}</option>`).join('')}</select><button type="button" class="btn sm" data-vmerge="${vid}">Merge</button></div></div>`:''),
+  d=>{const name=d.name.trim();if(!name)return false;const old=v.name;v.name=name;v.phone=d.phone.trim();
+    if(d.group!==v.group){v.group=d.group;v.type=GR(d.group).title;}
+    S.bookings.forEach(b=>{if(b.vid===vid||(!b.vid&&b.name.trim().toLowerCase()===old.trim().toLowerCase())){b.vid=vid;b.name=name;if(v.phone&&!b.phone)b.phone=v.phone;}});
+    save();render();toast('Vendor updated');},'Save');}
+function mergeVendor(src,dst){const A=S.vendors.find(x=>x.id===src),B=S.vendors.find(x=>x.id===dst);if(!A||!B)return;
+  const qa=S.quotes[src]||{},qb=(S.quotes[dst]||={});Object.keys(qa).forEach(k=>{if(!(+qb[k]>0))qb[k]=qa[k];});delete S.quotes[src];
+  const ta=S.terms[src],tb=S.terms[dst]||{};if(ta){S.terms[dst]={gst:tb.gst&&tb.gst!=='?'?tb.gst:ta.gst,adv:tb.adv||ta.adv,dates:tb.dates||ta.dates,note:[tb.note,ta.note].filter(Boolean).join(' · ')};}delete S.terms[src];
+  (S.files||[]).forEach(f=>{if(f.own==='v:'+src)f.own='v:'+dst;});
+  if(!B.phone&&A.phone)B.phone=A.phone;
+  const ba=bookedOf(src),bb=bookedOf(dst);
+  if(ba&&bb&&ba!==bb){/* keep one booking: the target's; move payments & steps */
+    S.payments.forEach(p=>{if(p.to===ba.id){p.to=bb.id;if(p.stage&&!(bb.plan||[]).some(x=>x.id===p.stage))p.stage='';}});
+    if(!(bb.plan||[]).length&&(ba.plan||[]).length)bb.plan=ba.plan;if(!bb.amt&&ba.amt)bb.amt=ba.amt;
+    (S.files||[]).forEach(f=>{if(f.own===bookOwn(ba))f.own=bookOwn(bb);});
+    S.bookings=S.bookings.filter(b=>b!==ba);bb.vid=dst;bb.name=B.name;}
+  else if(ba){ba.vid=dst;ba.name=B.name;}
+  S.vendors=S.vendors.filter(x=>x.id!==src);save();render();}
 /* ---------- easy price entry ---------- */
 function setQuote(vid,iid,n){if(n===''||n===0){if(S.quotes[vid])delete S.quotes[vid][iid];}else(S.quotes[vid]||={})[iid]=n;if(typeof quoteNotifyLater==='function')quoteNotifyLater(vid);}
 function newItem(g,name,sec){const it={id:uid(),name,sec:sec||'অতিরিক্ত (ভেন্ডর যা দিয়েছে)',skip:false};if(ikey(g)!=='plan')it.g=g;S.items.push(it);return it;}
@@ -1130,7 +1154,7 @@ function planRow(k,x={}){return`<div class="plrow"><input name="pl_l${k}" value=
 function sheetBooking(pre={},editId=null){const b=editId?S.bookings.find(x=>x.id===editId):pre;
   const plan=b.plan&&b.plan.length?b.plan:(pre.adv?[{label:'Advance',amt:pre.adv},{label:'1st payment'},{label:'Final payment'}]:null);
   openSheet(editId?'Edit booking':'New booking',field('name','Vendor / purpose','text',b.name||'',{full:1,req:1,ph:'e.g. Photographer – Rahul Studio'})+field('cat','Category','select',b.cat||'Misc',{options:allCats()})+`<label class="f"><span>Agreed amount</span><input name="amt" inputmode="decimal" required value="${esc(b.amt||'')}" placeholder="e.g. 1.5L"></label>`+field('phone','Phone','tel',b.phone||'')+field('due','Final balance due by','date',b.due||'')+field('note','Note','text',b.note||'',{full:1})+
-   `<div class="full plan"><div class="plhead"><b>💳 Payment plan</b><span class="muted">optional — leave blank for a single payment</span></div><div class="plgrid" data-plgrid>${planRows(plan)}</div><div class="plfoot"><button type="button" class="btn sm soft" data-pladd>+ Add step</button><span class="muted" data-plsum></span></div><p class="hint" style="margin:6px 0 0">Leave the last step's amount blank to use whatever is left of the agreed amount.</p></div>`,
+   `<div class="full pbox"><div class="plhead"><b>💳 Payment plan</b><span class="muted">optional — leave blank for a single payment</span></div><div class="plgrid" data-plgrid>${planRows(plan)}</div><div class="plfoot"><button type="button" class="btn sm soft" data-pladd>+ Add step</button><span class="muted" data-plsum></span></div><p class="hint" style="margin:6px 0 0">Leave the last step's amount blank to use whatever is left of the agreed amount.</p></div>`,
   d=>{const amt=parseAmt(d.amt);if(Number.isNaN(amt)||!amt){toast('Agreed amount: type 150000, 1.5L…');return false;}
     const rows=[];Object.keys(d).filter(k=>/^pl_l\d+$/.test(k)).forEach(k=>{const n=k.slice(4);const label=(d['pl_l'+n]||'').trim(),a=parseAmt(d['pl_a'+n]||'');if(Number.isNaN(a)){rows.bad=label||'a step';return;}if(!label&&!a)return;rows.push({id:d['pl_i'+n]||uid(),label:label||'Payment',amt:a||0,due:d['pl_d'+n]||''});});
     if(rows.bad){toast('Couldn’t read the amount for '+rows.bad);return false;}
@@ -1139,7 +1163,7 @@ function sheetBooking(pre={},editId=null){const b=editId?S.bookings.find(x=>x.id
       const sum=plan.reduce((a,x)=>a+x.amt,0);if(sum>amt+0.5){toast(`Steps add up to ${inr(sum)} — more than the agreed ${inr(amt)}`);return false;}
       if(plan.length===1&&plan[0].amt===amt&&!plan[0].due)plan=[];}
     const o={name:d.name.trim(),cat:d.cat,amt,phone:d.phone.trim(),due:d.due,note:d.note,plan};if(!editId&&pre.vid)o.vid=pre.vid;
-    if(editId)Object.assign(b,o);else{const nb={id:uid(),...o};S.bookings.push(nb);setTimeout(()=>notifyEv('booking',{b:nb}),0);}save();render();toast(editId?'Booking updated':'Booking added');});
+    if(editId){const ov=b.vid&&S.vendors.find(x=>x.id===b.vid);Object.assign(b,o);if(ov&&ov.name!==o.name)ov.name=o.name;}else{const nb={id:uid(),...o};S.bookings.push(nb);setTimeout(()=>notifyEv('booking',{b:nb}),0);}save();render();toast(editId?'Booking updated':'Booking added');});
   plSum();}
 function plSum(){const g=$('sheet').querySelector('[data-plgrid]');if(!g)return;const amt=parseAmt($('sheet').querySelector('[name=amt]').value)||0;
   const vals=[...g.querySelectorAll('[name^=pl_a]')].map(i=>parseAmt(i.value)).map(v=>typeof v==='number'&&!isNaN(v)?v:0);const set=vals.reduce((a,v)=>a+v,0),lastBlank=vals.length&&!vals[vals.length-1];
@@ -1250,7 +1274,7 @@ function renderQuote(g){
       <div class="tot">${inr(t)}</div>
       ${BK?`<div class="bk-line"><b>Booked for ${inr(BK.amt)}</b> · paid ${inr(bpd)}${BK.amt-bpd>0?` · <span class="neg">${inr(BK.amt-bpd)} left</span>`:' · ✓ fully paid'}<div class="track" style="margin-top:6px"><i class="p" style="width:${BK.amt?Math.min(100,bpd/BK.amt*100):0}%"></i></div></div>`:''}
       <div class="muted">${v.phone?`📞 ${esc(v.phone)} · `:''}${tm.adv?`Advance ${esc(advLabel(v.id))} · `:''}${tm.gst&&tm.gst!=='?'?`Transport/GST incl: ${esc(tm.gst)}`:'Terms not added'}${tm.dates?` · ${esc(tm.dates)}`:''}${tm.note?` · ${esc(tm.note)}`:''}${docCount('v:'+v.id)?` · 📎 ${docCount('v:'+v.id)}`:''}</div>
-      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm" data-qe="${v.id}">✍️ Prices</button><button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button>${BK?`<button class="btn sm good" data-gobook="${BK.id}">💳 Payments</button>`:`<button class="btn sm" data-book="${v.id}">Book</button>`}<button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
+      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm" data-qe="${v.id}">✍️ Prices</button><button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button><button class="btn sm soft" data-editv="${v.id}" title="Rename / merge">✏️ Edit</button>${BK?`<button class="btn sm good" data-gobook="${BK.id}">💳 Payments</button>`:`<button class="btn sm" data-book="${v.id}">Book</button>`}<button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
     </div>`;}).join(''):`<div class="empty"><b>${G.icon}</b>No ${esc(G.title.toLowerCase())} vendors yet.<br><br><button class="btn" data-addv="${g}">+ Add first vendor</button></div>`;
   el.querySelector('[data-mix]').innerHTML=V.length>1&&bm.sum?`<div class="best-mix"><div><b>✨ Best mix: ${inr(bm.sum)}</b><div class="muted">If you picked the cheapest vendor for every item${ranked.length&&ranked[0].t-bm.sum>0?` · saves ${inr(ranked[0].t-bm.sum)} vs the cheapest single vendor`:''}</div></div></div>`:'';
 
@@ -2183,7 +2207,10 @@ document.addEventListener('click',e=>{
   if(d.delgroup){const id=d.delgroup;return ask(`Delete the “${GR(id).title}” category with all its vendors, items and prices? Bookings and payments stay.`,'Yes, delete').then(()=>{const vs=S.vendors.filter(v=>v.group===id).map(v=>v.id);vs.forEach(v=>{delete S.quotes[v];delete S.terms[v];});S.vendors=S.vendors.filter(v=>v.group!==id);S.items=S.items.filter(i=>i.g!==id);S.groups=S.groups.filter(x=>x.id!==id);UI.qg='dec';save();render();toast('Category deleted');});}
   if(d.terms)return sheetTerms(d.terms);
   if(d.book){const v=S.vendors.find(x=>x.id===d.book);const ai=advInfo(v.id);return sheetBooking({name:v.name,cat:GR(v.group).cat,amt:vendorTotal(v.id)||'',phone:v.phone,vid:v.id,adv:ai&&ai.amt?ai.amt:''});}
-  if(d.delv){const id=d.delv;return ask('Remove this vendor and all their prices?').then(()=>{S.vendors=S.vendors.filter(v=>v.id!==id);delete S.quotes[id];delete S.terms[id];save();render();toast('Vendor removed');});}
+  if(d.editv)return sheetVendorEdit(d.editv);
+  if(d.vmerge){const src=d.vmerge,dst=$('sheet').querySelector('[name=mergeTo]').value,A=S.vendors.find(x=>x.id===src),B=S.vendors.find(x=>x.id===dst);
+    return ask(`Merge “${A.name}” into “${B.name}”? Prices, terms, documents, booking and payments move to ${B.name}; “${A.name}” is removed.`).then(()=>{mergeVendor(src,dst);toast('Merged into '+B.name);});}
+  if(d.delv){const id=d.delv,BK=bookedOf(id);return ask(BK?`This vendor is booked (${inr(BK.amt)}${paidFor(BK.id)?`, ${inr(paidFor(BK.id))} paid`:''}). Remove the vendor and its booking? Payments stay in the history.`:'Remove this vendor and all their prices?').then(()=>{S.vendors=S.vendors.filter(v=>v.id!==id);delete S.quotes[id];delete S.terms[id];if(BK){S.bookings=S.bookings.filter(b=>b!==BK);S.payments.forEach(p=>{if(p.to===BK.id)p.to='';});}save();render();toast('Vendor removed');});}
   if(d.deli){const id=d.deli;return ask(ikey(UI.qg)==='plan'?'Remove this item from both the Decorator and Event lists?':'Remove this item?').then(()=>{S.items=S.items.filter(i=>i.id!==id);save();render();});}
   if(d.act==='addBooking')return sheetBooking();
   if(d.act==='addPay')return sheetPayment();
