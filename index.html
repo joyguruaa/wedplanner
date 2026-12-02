@@ -662,7 +662,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
 @media(min-width:900px){body.with-banner .top{min-height:min(52vh,460px);padding-bottom:36px}body.with-banner .top>*{max-width:1200px}}
 .bn{position:relative;overflow:hidden;line-height:0}
 .bn[hidden]{display:none!important}
-.bn img{display:block;width:100%;height:auto}
+.bn img{display:block;width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center 35%}
 .bn-blur{display:none}
 .top.has-banner{background:var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
 body.with-banner .top{min-height:0!important;display:block;padding-top:0!important}
@@ -674,7 +674,7 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
   body.with-banner .top>*{max-width:none!important;margin:0!important;width:auto!important;grid-column:1}
   body.with-banner .top>.bn{grid-column:2!important;margin:0!important;border-radius:22px;border:3px solid #E8A317;box-shadow:0 18px 40px rgba(40,4,10,.45),0 0 0 6px rgba(232,163,23,.18)}
   body.with-banner .top>.bn::after{display:none}
-  .bn img{height:clamp(260px,29vw,430px);width:auto;max-width:min(60vw,780px);object-fit:cover}
+  .bn img{height:clamp(200px,20vw,300px);width:auto;max-width:min(46vw,540px);object-fit:cover}
   body.with-banner .top .brand h1{font-size:46px;line-height:1.05}
   body.with-banner .top .brand .sub{font-size:16px;margin-top:4px}
   body.with-banner .top .brand .logo{width:84px;height:84px;flex-basis:84px}
@@ -696,39 +696,26 @@ body.with-banner .top>.bn{max-width:none!important;width:auto!important;margin:0
 .bn-deco .alp{width:300px;height:300px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="-130 -130 260 260" fill="none" stroke="%23fff" stroke-width="3"><circle r="18" /><circle r="6" fill="%23fff"/><g transform="rotate(0)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(45)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(90)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(135)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(180)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(225)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(270)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(315)"><path d="M0 -22 C14 -40 14 -62 0 -78 C-14 -62 -14 -40 0 -22 Z"/><circle cy="-90" r="5" fill="%23fff"/></g><g transform="rotate(0.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(22.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(45.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(67.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(90.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(112.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(135.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(157.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(180.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(202.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(225.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(247.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(270.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(292.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(315.0)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><g transform="rotate(337.5)"><path d="M0 -100 C8 -108 8 -118 0 -124 C-8 -118 -8 -108 0 -100 Z"/></g><circle r="96" stroke-dasharray="2 8"/></svg>') center/contain no-repeat;opacity:.13}
 .bn-deco .a1{left:-90px;bottom:-110px}.bn-deco .a2{right:-110px;top:40%;opacity:.08}
 .top:not(.has-banner) .bn-deco{display:none}
-@media(min-width:900px){.bn-deco .gar{top:30px}.bn-deco .gar.l{left:6px}.bn-deco .gar.r{right:6px}}@media(min-width:900px) and (max-width:1399px){.bn-deco .gar{display:none}}@media(min-width:900px){.bn-deco .a2{right:auto;left:38%;top:auto;bottom:-170px;opacity:.10}
-  body.with-banner .top{padding-top:58px!important;padding-bottom:46px!important}
+@media(min-width:900px){.bn-deco .gar{top:30px;transform:scale(.8);transform-origin:top left}.bn-deco .gar.r{transform:scale(.8) scaleX(-1);transform-origin:top right}.bn-deco .gar.l{left:6px}.bn-deco .gar.r{right:6px}}@media(min-width:900px) and (max-width:1399px){.bn-deco .gar{display:none}}@media(min-width:900px){.bn-deco .a2{right:auto;left:38%;top:auto;bottom:-170px;opacity:.10}
+  body.with-banner .top{padding-top:50px!important;padding-bottom:30px!important}
   body.with-banner .brand h1{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 30px rgba(246,196,83,.25)}}
 @media(max-width:899px){.bn-deco .toran{top:auto}body.with-banner .top>.bn{margin-bottom:46px!important}.bn-deco .toran{top:var(--bnh,0px)}.bn-deco .gar{display:none}.shubho{font-size:14px;white-space:nowrap;margin-bottom:2px}.shubho::before,.shubho::after{width:22px}}
 .shubho{font-family:'Tiro Bangla',serif;color:#F6C453;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .shubho::before,.shubho::after{content:'';height:1px;width:38px;background:linear-gradient(90deg,transparent,#F6C453)}.shubho::after{transform:scaleX(-1)}
 
-/* ===== header background photo (couple on the left, text on the right) ===== */
-body.with-hero .top{background:#f6e7cf var(--hero) left top/cover no-repeat!important;color:#5B0A1A;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(320px,520px);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:24px;row-gap:12px;
-  min-height:min(50vw,620px)!important;padding:40px max(24px,calc((100vw - 1240px)/2)) 40px!important}
-body.with-hero .top::before{content:'';display:block!important;position:absolute;inset:0;z-index:0;filter:none;background:linear-gradient(90deg,transparent 0%,transparent 42%,rgba(255,246,228,.55) 62%,rgba(255,246,228,.85) 100%)!important;height:auto!important}
-body.with-hero .top::after{display:none!important}
-body.with-hero .top>*:not(.bn-deco){grid-column:2!important;max-width:none!important;width:auto!important;margin:0!important;position:relative;z-index:1}
-body.with-hero .top>.top-row{grid-row:2}body.with-hero .top>.planbar{grid-row:3}body.with-hero .top>.countdown{grid-row:4}body.with-hero .top>#svTag{grid-row:5}
-body.with-hero .top>.bn{display:none!important}
-body.with-hero .bn-deco .gar,body.with-hero .bn-deco .alp{display:none}
-body.with-hero .top .brand h1{color:#7A0C1E;text-shadow:0 1px 0 rgba(255,255,255,.6);font-size:clamp(30px,3.6vw,52px);line-height:1.05}
-body.with-hero .top .brand .sub{color:#6b2a14;font-size:16px}
-body.with-hero .shubho{color:#B8860B}body.with-hero .shubho::before,body.with-hero .shubho::after{background:linear-gradient(90deg,transparent,#B8860B)}
-body.with-hero .countdown>*{background:rgba(122,12,30,.88)!important;border-color:rgba(232,163,23,.6)!important;color:#fff!important;box-shadow:0 8px 20px rgba(91,10,26,.25)}
-body.with-hero .countdown>* *{color:#fff!important}
-body.with-hero .planbar button:not(.on),body.with-hero .planbar .chip:not(.on){background:rgba(122,12,30,.08)!important;border:1px solid rgba(122,12,30,.35)!important;color:#7A0C1E!important}
-body.with-hero .top .icon-btn{background:rgba(122,12,30,.85);border-color:rgba(232,163,23,.6)}
-@media(max-width:899px){
-  body.with-hero .top{display:block!important;min-height:0!important;padding:calc(50vw + 54px) 18px 26px!important;color:#fff;
-    background:var(--hero) center top/100% auto no-repeat,var(--alpana) 0 0/120px 120px,linear-gradient(165deg,#C2142F 0%,#8E0A22 55%,#5B0A1A 100%)!important}
-  body.with-hero .top::before{display:none!important}
-  body.with-hero .bn-deco .toran{top:50vw}
-  body.with-hero .top .brand h1{color:#fff;text-shadow:none;font-size:28px}body.with-hero .top .brand .sub{color:#fbe3c4}
-  body.with-hero .shubho{color:#F6C453}body.with-hero .shubho::before,body.with-hero .shubho::after{background:linear-gradient(90deg,transparent,#F6C453)}
-  body.with-hero .countdown>*{background:rgba(255,255,255,.12)!important}
-  body.with-hero .planbar button:not(.on),body.with-hero .planbar .chip:not(.on){background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
-}
+/* ===== illustrated backdrop behind the header text and the navbar ===== */
+body.hero-bg .top{isolation:isolate}
+body.hero-bg .top::before{content:'';display:block!important;position:absolute;inset:0!important;z-index:-2;height:auto!important;background:var(--hero) center 30%/cover no-repeat!important;filter:saturate(1.1)!important}
+body.hero-bg .top::after{content:'';display:block!important;position:absolute;inset:0;z-index:-1;width:auto!important;height:auto!important;border-radius:0!important;
+  background:linear-gradient(90deg,rgba(64,4,16,.90) 0%,rgba(84,6,22,.80) 38%,rgba(84,6,22,.62) 70%,rgba(64,4,16,.72) 100%),linear-gradient(180deg,rgba(40,2,10,.25),rgba(40,2,10,.45))!important}
+body.hero-bg .top:not(.has-banner){background:none!important}
+body.hero-bg .bn-deco .alp{opacity:.07}
+body.hero-bg .top .brand h1{text-shadow:0 2px 8px rgba(0,0,0,.45)}
+body.hero-bg .top .brand .sub,body.hero-bg .shubho{text-shadow:0 1px 4px rgba(0,0,0,.5)}
+body.hero-bg .countdown>*{background:rgba(40,2,10,.45)!important;backdrop-filter:blur(4px)}
+body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.86)),var(--hero) center 12%/cover no-repeat!important}
+@media(max-width:899px){body.hero-bg .top::before{background-position:center 20%!important}
+  body.hero-bg .top::after{background:linear-gradient(180deg,rgba(64,4,16,.70),rgba(64,4,16,.86))!important}}
 @media print{nav.bottom,.fab,.top .icon-btn,.tools,.x,.btn{display:none!important}section.tab{display:block!important}body{padding:0}}
 </style>
 </head>
@@ -914,7 +901,7 @@ body.with-hero .top .icon-btn{background:rgba(122,12,30,.85);border-color:rgba(2
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-t</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-v</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -2657,7 +2644,7 @@ function applyBrand(){
   const B=S.brand||{};
   if(B.logoRef&&!B.logo)loadRef(B.logoRef);if(B.bannerRef&&!B.banner)loadRef(B.bannerRef);if(B.heroRef&&!B.hero)loadRef(B.heroRef);
   const logo=B.logo||IMG[B.logoRef]||REPO.logo||DEFAULT_LOGO, banner=B.banner||IMG[B.bannerRef]||REPO.banner||'', hero=B.heroOff?'':(B.hero||IMG[B.heroRef]||REPO.hero||'');
-  {const t=$('top');if(hero){t.style.setProperty('--hero',`url("${hero}")`);}else t.style.removeProperty('--hero');document.body.classList.toggle('with-hero',!!hero);}
+  {const t=document.documentElement;if(hero){t.style.setProperty('--hero',`url("${hero}")`);}else t.style.removeProperty('--hero');document.body.classList.toggle('hero-bg',!!hero);document.body.classList.remove('with-hero');}
   $('logoImg').src=logo;$('favicon').href=logo;
   $('brandTitle').textContent=SVB?SVB.title:(B.title||DEFAULT_TITLE);$('brandSub').textContent=SVB?SVB.sub:(B.sub||(PLAN.id==='groom'?DEFAULT_SUB:'২৫–২৭ জানুয়ারি ২০২৭ · '+(PLAN.id==='bride'?'কনে পক্ষ':PLAN.name)));
   if(!SVB)document.title=(B.title||DEFAULT_TITLE)+' — Wedding Planner';
