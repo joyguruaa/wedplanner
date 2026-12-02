@@ -167,6 +167,23 @@ label.f input,label.f select,label.f textarea{width:100%;padding:11px 12px;borde
 label.f input:focus,label.f select:focus{outline:2px solid var(--gold);background:var(--surface)}
 .sheet .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 
+.vcard{position:relative}
+.vcard.booked{border:2px solid var(--good)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--good) 9%,var(--surface)),var(--surface) 60%);box-shadow:0 6px 22px color-mix(in srgb,var(--good) 22%,transparent)}
+.vcard.dim{opacity:.62}.vcard.dim:hover{opacity:1}
+.bk-ribbon{position:absolute;top:-1px;right:14px;background:var(--good);color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:0 0 10px 10px}
+.bk-line{font-size:13px;margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--good) 10%,transparent)}
+.btn.good{background:var(--good);color:#fff;border-color:var(--good)}
+.booked-card .head .muted{font-size:12.5px}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.bk-tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:12px;border-radius:16px;background:var(--surface);border:1.5px solid color-mix(in srgb,var(--good) 45%,var(--line));border-left:5px solid var(--good)}
+.bk-tile:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}.bk-tile:focus-visible{outline:2px solid var(--gold)}
+.bk-top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.bk-ic{font-size:16px}.bk-cat{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.bk-tile.done .bk-badge{background:var(--good);color:#fff}
+.bk-nm{font-weight:700;font-size:15px;margin:6px 0 0}.bk-amt{font-family:'Tiro Bangla',serif;font-size:22px;margin:2px 0 6px}
+.bk-sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.bk-open{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px}
+.item.flash{animation:flash 1.6s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:none}}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -630,6 +647,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
       <div id="proj" class="best-mix" style="margin-top:14px"></div>
     </div>
     <div class="card" id="bothCard" style="display:none"></div>
+    <div class="card booked-card" id="bookedCard"></div>
     <div class="card" id="remCard"></div>
     <div class="two">
       <div class="card">
@@ -763,7 +781,7 @@ body.with-banner .countdown,body.with-banner .planbar{justify-content:flex-start
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-c</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-d</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -966,6 +984,8 @@ const vendorTotal=vid=>{const q=S.quotes[vid]||{},c=countedIds(vid);return vgIte
 const quotedCount=vid=>{const q=S.quotes[vid]||{};return vgItems(vid).filter(it=>+q[it.id]>0).length;};
 const listOf=i=>S.shop.lists.find(l=>l.id===i.list)||{};
 const shopSpentCat=c=>S.shop.items.filter(i=>i.done&&listOf(i).cat===c).reduce((a,i)=>a+(+i.act||+i.est||0),0);
+const bookedOf=vid=>{const v=S.vendors.find(x=>x.id===vid);return S.bookings.find(b=>b.vid===vid)||(v?S.bookings.find(b=>!b.vid&&b.name.trim().toLowerCase()===v.name.trim().toLowerCase()):null)||null;};
+const groupBooked=g=>S.vendors.filter(v=>v.group===g).map(v=>({v,b:bookedOf(v.id)})).filter(x=>x.b);
 const paidFor=bid=>S.payments.filter(p=>p.to===bid).reduce((a,p)=>a+p.amt,0);
 /* advance asked: 20000, 20k, 30% … */
 function advInfo(vid){const raw=String((S.terms[vid]||{}).adv??'').trim();if(!raw)return null;
@@ -1145,6 +1165,20 @@ function renderCountdown(){
   const qn=S.vendors.length,bk=S.bookings.length;
   $('countdown').innerHTML=`<div class="cd"><b>${days}</b><span>days to go</span></div><div class="cd"><b>${qn}</b><span>quotes</span></div><div class="cd"><b>${bk}</b><span>booked</span></div>`;
 }
+function goTab(tb){UI.tab=tb;document.querySelectorAll('#nav button,#tbNav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+tb));$('fab').classList.toggle('on',['quotes','shop','pay'].includes(tb));if(tb==='quotes')renderQuotes();window.scrollTo({top:0,behavior:'smooth'});}
+function renderBookedHome(){const el=$('bookedCard');if(!el)return;
+  const B=[...S.bookings].sort((a,b)=>(b.amt||0)-(a.amt||0));
+  const open=S.groups.filter(g=>S.vendors.some(v=>v.group===g.id)&&!groupBooked(g.id).length);
+  if(!B.length&&!open.length){el.style.display='none';return;}el.style.display='';
+  const tot=B.reduce((a,b)=>a+b.amt,0),pd=B.reduce((a,b)=>a+paidFor(b.id),0);
+  el.innerHTML=`<div class="head"><h2>✅ Booked vendors</h2><span class="muted">${B.length} booked · ${inr(tot)} · ${inr(pd)} paid</span></div>
+    ${B.length?`<div class="bk-grid">${B.map(b=>{const p=paidFor(b.id),left=b.amt-p,nx=nextStage(b),pc=b.amt?Math.min(100,p/b.amt*100):0,v=b.vid&&S.vendors.find(x=>x.id===b.vid),G=v?GR(v.group):null;
+      return`<button class="bk-tile ${left<=0?'done':''}" ${v?`data-openv="${v.id}"`:`data-gobook="${b.id}"`}>
+        <div class="bk-top"><span class="bk-ic">${G?G.icon:'🤝'}</span><span class="bk-cat">${esc(G?G.title:b.cat)}</span><span class="bk-badge">${left<=0?'✓ Paid':'Booked'}</span></div>
+        <div class="bk-nm">${esc(b.name)}</div><div class="bk-amt">${inr(b.amt)}</div>
+        <div class="track"><i class="p" style="width:${pc}%"></i></div>
+        <div class="bk-sub">${left<=0?'Fully paid':`${inr(p)} paid · <b>${inr(left)}</b> left`}${nx&&left>0?`<br>Next: ${esc(nx.label)} ${inr(nx.left)}${nx.due?' · '+fmtDate(nx.due):''}`:''}</div></button>`;}).join('')}</div>`:''}
+    ${open.length?`<div class="bk-open"><span class="muted">Still to book:</span> ${open.map(g=>`<button class="chip" data-goqg="${g.id}">${g.icon} ${esc(g.title)}</button>`).join('')}</div>`:''}`;}
 function renderHome(){
   const T=totals(),pct=S.budget?Math.min(1,T.cost/S.budget):0,ppct=S.budget?Math.min(1,T.paid/S.budget):0,C=2*Math.PI*42;
   $('ring').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface2)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--gold)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" opacity=".7"/><circle cx="50" cy="50" r="42" fill="none" stroke="${T.left<0?'var(--bad)':'var(--brand)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*ppct} ${C}"/></svg><div class="c"><div><b>${Math.round(pct*100)}%</b><span>of budget used</span></div></div>`;
@@ -1159,7 +1193,8 @@ function renderHome(){
   $('dueList').innerHTML=dues.length?dues.slice(0,6).map(b=>{const late=b.due&&b.due<today();return`<div class="item"><div class="av" style="background:${colorFor(b.cat)}">${esc(initials(b.name))}</div><div class="grow"><div class="nm">${esc(b.name)}</div><div class="meta">${esc(b.cat)}${b.nx?` · ${esc(b.nx.label)} ${inr(b.nx.left)}`:''}${b.due?` · <span class="${late?'neg':''}">${late?'overdue ':'by '}${fmtDate(b.due)}</span>`:''}</div></div><div class="amt">${inr(b.bal)}<br><button class="btn sm" data-pay="${b.id}">Pay</button></div></div>`;}).join(''):`<div class="empty"><b>🎉</b>Nothing due right now.</div>`;
 
   $('quoteSnap').innerHTML=S.groups.map(x=>x.id).map(g=>{const V=S.vendors.filter(v=>v.group===g).map(v=>({...v,t:vendorTotal(v.id)})).filter(v=>v.t>0).sort((a,b)=>a.t-b.t);const bm=bestMix(g);
-    return`<div class="item"><div class="av" style="background:var(--surface2)">${GR(g).icon}</div><div class="grow"><div class="nm">${esc(GR(g).title)}</div><div class="meta">${S.vendors.filter(v=>v.group===g).length} vendors · ${V.length?`cheapest: ${esc(V[0].name)}`:'no prices yet'}</div></div><div class="amt">${V.length?inr(V[0].t):'—'}${bm.sum&&V.length>1?`<br><span class="muted">best mix ${inr(bm.sum)}</span>`:''}</div></div>`;}).join('');
+    return`<div class="item"><div class="av" style="background:var(--surface2)">${GR(g).icon}</div><div class="grow"><div class="nm">${esc(GR(g).title)}</div><div class="meta">${S.vendors.filter(v=>v.group===g).length} vendors · ${groupBooked(g).length?`<b class="pos">✅ Booked: ${groupBooked(g).map(x=>esc(x.v.name)).join(', ')}</b>`:V.length?`cheapest: ${esc(V[0].name)}`:'no prices yet'}</div></div><div class="amt">${groupBooked(g).length?inr(groupBooked(g).reduce((a,x)=>a+x.b.amt,0)):V.length?inr(V[0].t):'—'}${!groupBooked(g).length&&bm.sum&&V.length>1?`<br><span class="muted">best mix ${inr(bm.sum)}</span>`:''}</div></div>`;}).join('');
+  renderBookedHome();
 
   const rec=[...S.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
   $('recentList').innerHTML=rec.length?rec.map(p=>payRow(p)).join(''):`<div class="empty"><b>💸</b>No payments yet.</div>`;
@@ -1180,7 +1215,7 @@ function payRow(p,o={}){const b=S.bookings.find(x=>x.id===p.to);const nm=b?b.nam
 /* ================= QUOTES ================= */
 function renderQuotes(){
   if(!S.groups.some(x=>x.id===UI.qg))UI.qg='dec';
-  $('qChips').innerHTML=S.groups.map(gr=>`<button class="chip ${gr.id===UI.qg?'on':''}" data-qg="${gr.id}">${gr.icon} ${esc(gr.title)}<span class="n">${S.vendors.filter(v=>v.group===gr.id).length}</span></button>`).join('')+`<button class="chip" data-newgroup>➕ New category</button>`;
+  $('qChips').innerHTML=S.groups.map(gr=>`<button class="chip ${gr.id===UI.qg?'on':''}" data-qg="${gr.id}">${gr.icon} ${esc(gr.title)}${groupBooked(gr.id).length?' ✅':''}<span class="n">${S.vendors.filter(v=>v.group===gr.id).length}</span></button>`).join('')+`<button class="chip" data-newgroup>➕ New category</button>`;
   buildQuoteBody(UI.qg);renderQuote(UI.qg);
 }
 function buildQuoteBody(g){
@@ -1205,13 +1240,17 @@ function renderQuote(g){
   const tots=V.map(v=>({v,t:vendorTotal(v.id),n:quotedCount(v.id)}));
   const ranked=tots.filter(x=>x.t>0).sort((a,b)=>a.t-b.t);
   const bm=bestMix(g);
-  el.querySelector('[data-vgrid]').innerHTML=V.length?tots.map(({v,t,n})=>{const rank=ranked.findIndex(r=>r.v.id===v.id);const tm=S.terms[v.id]||{};
-    return`<div class="vcard ${rank===0&&ranked.length>1?'win':''}" data-openv="${v.id}" role="button" tabindex="0">
-      <span class="rank">${rank===0&&ranked.length>1?'<span class="pill ok">🏆 Cheapest</span>':rank>0?`<span class="pill gold">#${rank+1}</span>`:''}</span>
+  const anyBooked=V.some(v=>bookedOf(v.id));
+  const order=[...tots].sort((a,b)=>(bookedOf(b.v.id)?1:0)-(bookedOf(a.v.id)?1:0));
+  el.querySelector('[data-vgrid]').innerHTML=V.length?order.map(({v,t,n})=>{const rank=ranked.findIndex(r=>r.v.id===v.id);const tm=S.terms[v.id]||{};const BK=bookedOf(v.id),bpd=BK?paidFor(BK.id):0;
+    return`<div class="vcard ${BK?'booked':anyBooked?'dim':''} ${!BK&&rank===0&&ranked.length>1?'win':''}" data-openv="${v.id}" role="button" tabindex="0">
+      ${BK?`<div class="bk-ribbon">✅ BOOKED</div>`:''}
+      <span class="rank">${BK?'':rank===0&&ranked.length>1?'<span class="pill ok">🏆 Cheapest</span>':rank>0?`<span class="pill gold">#${rank+1}</span>`:''}</span>
       <div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${colorFor(v.name)}">${esc(initials(v.name))}</div><div style="min-width:0"><div class="nm" style="font-weight:600">${esc(v.name)}</div><div class="muted">${n} items priced${bm.wins[v.id]?` · cheapest on ${bm.wins[v.id]}`:''}</div></div></div>
       <div class="tot">${inr(t)}</div>
+      ${BK?`<div class="bk-line"><b>Booked for ${inr(BK.amt)}</b> · paid ${inr(bpd)}${BK.amt-bpd>0?` · <span class="neg">${inr(BK.amt-bpd)} left</span>`:' · ✓ fully paid'}<div class="track" style="margin-top:6px"><i class="p" style="width:${BK.amt?Math.min(100,bpd/BK.amt*100):0}%"></i></div></div>`:''}
       <div class="muted">${v.phone?`📞 ${esc(v.phone)} · `:''}${tm.adv?`Advance ${esc(advLabel(v.id))} · `:''}${tm.gst&&tm.gst!=='?'?`Transport/GST incl: ${esc(tm.gst)}`:'Terms not added'}${tm.dates?` · ${esc(tm.dates)}`:''}${tm.note?` · ${esc(tm.note)}`:''}${docCount('v:'+v.id)?` · 📎 ${docCount('v:'+v.id)}`:''}</div>
-      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm" data-qe="${v.id}">✍️ Prices</button><button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button><button class="btn sm" data-book="${v.id}">Book</button><button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
+      <div class="act">${v.phone?`<a class="btn sm soft" href="tel:${esc(v.phone)}">📞</a><a class="btn sm soft" target="_blank" href="https://wa.me/91${esc(String(v.phone).replace(/\D/g,'').slice(-10))}">💬</a>`:''}<button class="btn sm" data-qe="${v.id}">✍️ Prices</button><button class="btn sm soft" data-openv="${v.id}">📄 Details</button><button class="btn sm wa" data-shv="${v.id}" title="Share this quotation on WhatsApp">🟢 Share</button><button class="btn sm soft" data-terms="${v.id}">Terms</button>${BK?`<button class="btn sm good" data-gobook="${BK.id}">💳 Payments</button>`:`<button class="btn sm" data-book="${v.id}">Book</button>`}<button class="x" data-delv="${v.id}" title="Remove">✕</button></div>
     </div>`;}).join(''):`<div class="empty"><b>${G.icon}</b>No ${esc(G.title.toLowerCase())} vendors yet.<br><br><button class="btn" data-addv="${g}">+ Add first vendor</button></div>`;
   el.querySelector('[data-mix]').innerHTML=V.length>1&&bm.sum?`<div class="best-mix"><div><b>✨ Best mix: ${inr(bm.sum)}</b><div class="muted">If you picked the cheapest vendor for every item${ranked.length&&ranked[0].t-bm.sum>0?` · saves ${inr(ranked[0].t-bm.sum)} vs the cheapest single vendor`:''}</div></div></div>`:'';
 
@@ -1497,7 +1536,7 @@ function renderQuoteView(P,o={}){
 function openVendor(vid){
   const v=S.vendors.find(x=>x.id===vid),P=quotePayload(vid);
   $('vdBody').innerHTML=`<div class="vd-scroll">${renderQuoteView(P,{close:true,vid,docs:`<div class="card"><h2>📎 Documents & media</h2><p class="hint">Photos, videos, quotation PDFs, agreements, bills — anything this vendor sends.</p>${renderDocs('v:'+v.id)}</div>`})}</div>
-    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn" data-qe="${v.id}">✍️ Prices</button><button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button><button class="btn" data-book="${v.id}">✅ Book</button></div>`;
+    <div class="vd-actions">${v.phone?`<a class="btn soft" href="tel:${esc(v.phone)}">📞 Call</a>`:''}<button class="btn" data-qe="${v.id}">✍️ Prices</button><button class="btn wa" data-vimg="${v.id}">🖼 Image</button><button class="btn wa" data-shv="${v.id}">🟢 Share</button>${bookedOf(v.id)?`<button class="btn good" data-gobook="${bookedOf(v.id).id}">✅ Booked · Payments</button>`:`<button class="btn" data-book="${v.id}">✅ Book</button>`}</div>`;
   if(!$('vdlg').open)$('vdlg').showModal();
   $('vdBody').querySelector('.vd-scroll').scrollTop=0;
   hydrateDocs($('vdBody'));
@@ -2134,7 +2173,8 @@ document.addEventListener('click',e=>{
   if(d.openv)return openVendor(d.openv);
   if(d.vclose!==undefined)return $('vdlg').close();
   if(d.vimg)return shareQuoteImage(d.vimg);
-  if(d.tab){UI.tab=d.tab;document.querySelectorAll('#nav button,#tbNav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===d.tab));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+d.tab));$('fab').classList.toggle('on',['quotes','shop','pay'].includes(d.tab));window.scrollTo({top:0,behavior:'smooth'});return;}
+  if(d.tab){goTab(d.tab);return;}
+  if(false){UI.tab=d.tab;document.querySelectorAll('#nav button,#tbNav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===d.tab));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+d.tab));$('fab').classList.toggle('on',['quotes','shop','pay'].includes(d.tab));window.scrollTo({top:0,behavior:'smooth'});return;}
   if(d.addv)return sheetVendor(d.addv);
   if(d.additem!==undefined)return sheetItem(UI.qg);
   if(d.qg){UI.qg=d.qg;renderQuotes();return;}
@@ -2147,6 +2187,8 @@ document.addEventListener('click',e=>{
   if(d.deli){const id=d.deli;return ask(ikey(UI.qg)==='plan'?'Remove this item from both the Decorator and Event lists?':'Remove this item?').then(()=>{S.items=S.items.filter(i=>i.id!==id);save();render();});}
   if(d.act==='addBooking')return sheetBooking();
   if(d.act==='addPay')return sheetPayment();
+  if(d.gobook){if($('vdlg').open)$('vdlg').close();goTab('pay');setTimeout(()=>{const el=document.querySelector(`[data-pay="${d.gobook}"],[data-editbook="${d.gobook}"]`);const it=el&&el.closest('.item');if(it){it.scrollIntoView({block:'center',behavior:'smooth'});it.classList.add('flash');setTimeout(()=>it.classList.remove('flash'),1600);}},120);return;}
+  if(d.goqg){UI.qg=d.goqg;goTab('quotes');return;}
   if(d.pay)return sheetPayment(d.pay);
   if(d.paystg){const[bid,sid]=d.paystg.split('|');return sheetPayment(bid,null,{stage:sid});}
   if(d.pladd!==undefined){const g=$('sheet').querySelector('[data-plgrid]');const n=Math.max(-1,...[...g.querySelectorAll('[name^=pl_l]')].map(i=>+i.name.slice(4)))+1;g.insertAdjacentHTML('beforeend',planRow(n,{}));plSum();return;}
