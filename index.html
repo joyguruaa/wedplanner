@@ -236,6 +236,27 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .pn-stats{display:flex;gap:18px;flex-wrap:wrap}.pn-stats small{display:block;font-size:11px;color:var(--muted)}.pn-stats b{font-family:'Tiro Bangla',serif;font-size:20px}
 .pn-jump{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 @media(max-width:899px){#tab-pay .paynav{margin-bottom:14px}.pn-stats{gap:12px}.pn-stats b{font-size:17px}}
+.sl-wrap{max-width:1100px;margin:0 auto}.sl-row .grow,.sl-g header .grow,.sl-hero .grow{flex:1;min-width:0}
+.sl-hero{display:flex;gap:16px;align-items:center;padding:22px 24px;border-radius:24px;color:#fff;background:var(--alpana) 0 0/120px 120px,linear-gradient(135deg,#B3122E,#6E0A1E);box-shadow:0 18px 40px -16px rgba(91,10,26,.6)}
+.sl-ic{flex:0 0 64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:rgba(255,255,255,.14);border:1px solid rgba(246,196,83,.5)}
+.sl-hero small{color:#F6C453;font-weight:600;font-size:12.5px}.sl-hero h1{margin:2px 0;font-family:'Tiro Bangla',serif;font-size:clamp(26px,4vw,40px);line-height:1.1;color:#fff}.sl-sub{font-size:13px;opacity:.85}
+.sl-ring{position:relative;flex:0 0 96px;height:96px}.sl-ring svg{width:100%;height:100%}.sl-ring>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}.sl-ring b{font-size:22px;font-family:'Tiro Bangla',serif}.sl-ring small{font-size:11px;color:#fde7c0}
+.sl-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}.sl-stats>div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.sl-stats small{display:block;font-size:11.5px;color:var(--muted)}.sl-stats b{font-family:'Tiro Bangla',serif;font-size:22px}
+.sl-who{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}
+.sl-pp{display:flex;gap:10px;align-items:center;flex:0 0 auto;padding:8px 14px 8px 8px;border-radius:99px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink)}.sl-pp b{display:block;font-size:13.5px}.sl-pp small{font-size:11.5px;color:var(--muted)}
+.sl-pp .av,.sl-g .av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.sl-filter{display:inline-flex;gap:3px;background:var(--surface2);padding:4px;border-radius:14px;margin:4px 0 14px}.sl-filter button{border:0;background:transparent;font:inherit;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:10px;color:var(--muted);cursor:pointer}.sl-filter button.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sl-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px;align-items:start}
+.sl-g{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 20px -14px rgba(91,10,26,.35)}
+.sl-g header{display:flex;gap:10px;align-items:center}.sl-g header b{font-size:15px}.sl-g header small{display:block;font-size:12px;color:var(--muted)}.sl-gt{font-family:'Tiro Bangla',serif;font-size:18px;color:var(--brand)}
+.sl-bar{height:5px;border-radius:99px;background:var(--surface2);margin:10px 0 6px;overflow:hidden}.sl-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#22c55e)}
+.sl-row{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px dashed var(--line)}.sl-row:last-child{border-bottom:0}
+.sl-chk{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}.sl-row.done .sl-chk{background:var(--good);border-color:var(--good)}
+.sl-nm{font-size:15px;line-height:1.35}.sl-row.done .sl-nm{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.sl-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.sl-tags span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--muted)}.sl-tags .ok{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good);font-weight:600}
+.sl-amt{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}.sl-amt small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.sl-foot{text-align:center;color:var(--muted);font-size:12.5px;margin:18px 0 90px}
+@media(max-width:700px){.sl-stats{grid-template-columns:repeat(6,1fr)}.sl-stats>div{grid-column:span 2}.sl-stats>div:nth-child(n+4){grid-column:span 3}.sl-groups{grid-template-columns:1fr}.sl-hero{padding:16px;gap:12px}.sl-ring{flex-basis:72px;height:72px}.sl-ring b{font-size:17px}.sl-ic{flex-basis:52px;height:52px;font-size:28px}}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -906,7 +927,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-w</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-x</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1503,6 +1524,22 @@ function shopPayload(lid){const l=S.shop.lists.find(x=>x.id===lid);const it=S.sh
 function summaryPayload(){const T=totals();const dues=S.bookings.map(b=>({b,bal:b.amt-paidFor(b.id)})).filter(o=>o.bal>0);
   return{t:'h',T:WTITLE(),bud:S.budget,cost:T.cost,pd:T.paid,due:T.due,sl:T.shopLeft,pr:T.projected,du:dues.map(o=>[o.b.name,o.bal,bDue(o.b)]),dt:Date.now()};}
 
+/* ---------- shared shopping list (read-only, modern) ---------- */
+function renderShopView(P){const it=P.it.map((x,k)=>({k,n:x[0],q:x[1],e:x[2],a:x[3],d:!!x[4],sh:x[5],by:(x[6]||'').trim()}));
+  const est=it.reduce((a,x)=>a+x.e,0),sp=it.filter(x=>x.d).reduce((a,x)=>a+(x.a||x.e),0),done=it.filter(x=>x.d).length,left=it.length-done,pc=it.length?Math.round(done/it.length*100):0,C=2*Math.PI*44;
+  const G=new Map();it.forEach(x=>{const k=x.by||'Not assigned';if(!G.has(k))G.set(k,[]);G.get(k).push(x);});
+  const groups=[...G.entries()].sort((a,b)=>b[1].length-a[1].length);
+  const row=x=>`<div class="sl-row ${x.d?'done':''}" data-st="${x.d?'b':'t'}"><span class="sl-chk">${x.d?'✓':''}</span><div class="grow"><div class="sl-nm">${esc(x.n)}</div><div class="sl-tags">${x.q?`<span>× ${esc(x.q)}</span>`:''}${x.sh?`<span>📍 ${esc(x.sh)}</span>`:''}${x.d?'<span class="ok">Bought</span>':''}</div></div><div class="sl-amt">${x.d&&x.a?inr(x.a):x.e?inr(x.e):'<span class="muted">—</span>'}${x.d&&x.a&&x.e&&x.a!==x.e?`<small>est. ${inr(x.e)}</small>`:''}</div></div>`;
+  return `<div class="sl-wrap">
+   <div class="sl-hero"><div class="sl-ic">${esc(P.i||'🛍️')}</div><div class="grow"><small>Shopping list</small><h1>${esc(P.n)}</h1><div class="sl-sub">${esc(P.T||'')} · updated ${new Date(P.dt||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+     <div class="sl-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="#F6C453" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*pc/100} ${C}" transform="rotate(-90 50 50)"/></svg><div><b>${pc}%</b><small>bought</small></div></div></div>
+   <div class="sl-stats"><div><small>Items</small><b>${it.length}</b></div><div><small>Bought</small><b class="pos">${done}</b></div><div><small>Still to buy</small><b class="${left?'neg':''}">${left}</b></div><div><small>Estimated</small><b>${inr(est)}</b></div><div><small>Spent</small><b>${inr(sp)}</b></div></div>
+   ${groups.length>1?`<div class="sl-who">${groups.map(([k,xs])=>{const t=xs.reduce((a,x)=>a+(x.d&&x.a?x.a:x.e),0);return`<a href="#sl-${esc(k).replace(/\W+/g,'')}" class="sl-pp" onclick="event.preventDefault();document.getElementById(this.hash.slice(1)).scrollIntoView({behavior:'smooth',block:'start'})"><span class="av" style="background:${colorFor(k)}">${esc(initials(k))}</span><span><b>${esc(k)}</b><small>${xs.length} item${xs.length>1?'s':''} · ${inr(t)}</small></span></a>`;}).join('')}</div>`:''}
+   <div class="sl-filter"><button class="on" data-slf="all">All ${it.length}</button><button data-slf="t">To buy ${left}</button><button data-slf="b">Bought ${done}</button></div>
+   <div class="sl-groups">${groups.map(([k,xs])=>{const t=xs.reduce((a,x)=>a+(x.d&&x.a?x.a:x.e),0),dn=xs.filter(x=>x.d).length;return`<section class="sl-g" id="sl-${esc(k).replace(/\W+/g,'')}"><header><span class="av" style="background:${colorFor(k)}">${esc(initials(k))}</span><div class="grow"><b>${esc(k)}</b><small>${dn}/${xs.length} bought</small></div><b class="sl-gt">${inr(t)}</b></header><div class="sl-bar"><i style="width:${xs.length?dn/xs.length*100:0}%"></i></div>${xs.map(row).join('')}</section>`;}).join('')}</div>
+   <p class="sl-foot">Read-only view · shared from ${esc(P.T||'WedPlanner')}</p></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-slf]');if(!b)return;const f=b.dataset.slf;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sl-row').forEach(r=>r.style.display=f==='all'||r.dataset.st===f?'':'none');document.querySelectorAll('.sl-g').forEach(g=>g.style.display=[...g.querySelectorAll('.sl-row')].some(r=>r.style.display!=='none')?'':'none');});
 function renderShareView(P){
   const hero=(icon,title,sub,big,bigLabel,tags='')=>`<div class="vd-hero"><div class="who"><div class="av" style="background:rgba(255,255,255,.18);font-size:24px">${icon}</div><div style="min-width:0"><h2>${esc(title)}</h2><div class="cat">${sub}</div></div></div><div class="vd-total"><div><small>${bigLabel}</small><b>${big}</b></div><div class="vd-tags">${tags}</div></div></div>`;
   const prog=(paid,amt)=>`<div class="track" style="height:12px;margin:6px 0 4px"><i class="p" style="width:${amt?Math.min(100,paid/amt*100):0}%"></i></div>`;
@@ -1523,9 +1560,7 @@ function renderShareView(P){
     return hero('💸','Payment made',`to ${esc(P.to)}`,inr(P.amt),'Amount paid',tags)+
     `<div class="vd-main"><div class="card"><div class="terms-grid"><div><small>Paid to</small><b>${esc(P.to)}</b></div><div><small>Date</small><b>${fmtDate(P.d)}</b></div><div><small>Mode</small><b>${esc(P.m)}</b></div><div><small>Paid by</small><b>${esc(P.by||'—')}</b></div>${P.no?`<div style="grid-column:1/-1"><small>Note</small>${esc(P.no)}</div>`:''}<div style="grid-column:1/-1"><small>Proof</small>${P.att&&P.att.length?'📎 Screenshot attached below':P.pf?'📎 Screenshot saved in the planner':'—'}</div></div></div>
      ${P.b?`<div class="card"><h2>${esc(P.to)} — overall</h2>${prog(P.b[1],P.b[0])}<div class="kv" style="margin-top:10px"><div><small>Agreed</small><strong>${inr(P.b[0])}</strong></div><div><small>Paid so far</small><strong class="pos">${inr(P.b[1])}</strong></div></div></div>`:''}</div>`;}
-  if(P.t==='s'){const est=P.it.reduce((a,x)=>a+x[2],0),sp=P.it.filter(x=>x[4]).reduce((a,x)=>a+(x[3]||x[2]),0),done=P.it.filter(x=>x[4]).length;
-    return hero(P.i,P.n,'Shopping list',`${done} / ${P.it.length}`,'Items bought',`<span>Est. ${inr(est)}</span><span>Spent ${inr(sp)}</span>`)+
-    `<div class="vd-main"><div class="card">${prog(done,P.it.length)}<div class="list" style="margin-top:12px">${P.it.map(x=>`<div class="sitem ${x[4]?'done':''}"><span style="font-size:20px">${x[4]?'✅':'⬜'}</span><div class="grow"><div class="nm">${esc(x[0])}</div><div class="meta">${[x[1],x[5],x[6]&&'👤 '+x[6]].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div></div><b>${x[3]?inr(x[3]):x[2]?inr(x[2]):''}</b></div>`).join('')}</div></div></div>`;}
+  if(P.t==='s')return renderShopView(P);
   if(P.t==='h'){const left=P.bud-P.cost;
     return hero('💍','Budget summary','Wedding expenses',inr(P.cost),'Committed / spent',`<span>Budget ${inr(P.bud)}</span><span>${Math.round(P.bud?P.cost/P.bud*100:0)}% used</span>`)+
     `<div class="vd-main"><div class="card">${prog(P.cost,P.bud)}<div class="kv" style="margin-top:10px"><div><small>Paid</small><strong class="pos">${inr(P.pd)}</strong></div><div><small>Still to pay</small><strong class="neg">${inr(P.due)}</strong></div><div><small>Shopping left (est.)</small><strong>${inr(P.sl)}</strong></div><div><small>${left>=0?'Left in budget':'Over budget'}</small><strong class="${left>=0?'pos':'neg'}">${inr(Math.abs(left))}</strong></div></div><p class="muted" style="margin:10px 0 0">Projected total: <b>${inr(P.pr)}</b></p></div>
