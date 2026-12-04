@@ -257,6 +257,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .sl-amt{text-align:right;font-weight:700;font-size:15px;white-space:nowrap}.sl-amt small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
 .sl-foot{text-align:center;color:var(--muted);font-size:12.5px;margin:18px 0 90px}
 @media(max-width:700px){.sl-stats{grid-template-columns:repeat(6,1fr)}.sl-stats>div{grid-column:span 2}.sl-stats>div:nth-child(n+4){grid-column:span 3}.sl-groups{grid-template-columns:1fr}.sl-hero{padding:16px;gap:12px}.sl-ring{flex-basis:72px;height:72px}.sl-ring b{font-size:17px}.sl-ic{flex-basis:52px;height:52px;font-size:28px}}
+.rcv{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}.rcv span{flex:1}.rcv small{display:block;font-size:11.5px;color:var(--muted)}.rcv input{width:auto}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -881,6 +882,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
       <div class="tools" style="margin-top:12px">
         <button class="btn" id="syConnect">🔗 Connect</button>
         <button class="btn soft" id="syNow">⟳ Sync now</button>
+        <button class="btn soft" id="syRecover" title="Find prices that went missing, from GitHub history">🕘 Recover lost prices</button>
         <button class="btn line" id="syOff">Disconnect</button>
         <button class="btn" id="syPair">📱 Add another device</button>
       </div>
@@ -927,7 +929,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.02-x</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.03-a</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -2736,14 +2738,39 @@ function setSyncStatus(state,msg){
   st.textContent=msg||(state==='ok'&&SY.last?`Last saved to GitHub: ${new Date(SY.last).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:state==='off'?'Not connected — data is saved on this device only.':'');
 }
 function hasUserData(){return S.vendors.length||S.bookings.length||S.payments.length||Object.keys(S.quotes).length||S.shop.items.some(i=>i.est||i.act||i.done)||(S.brand&&Object.keys(S.brand).length);}
-function stripped(){const c=JSON.parse(JSON.stringify(S));c.payments.forEach(p=>{p.img='';});if(c.brand){delete c.brand.logo;delete c.brand.banner;}return c;}
+function stripped(src){const c=JSON.parse(JSON.stringify(src||S));(c.payments||[]).forEach(p=>{p.img='';});if(c.brand){delete c.brand.logo;delete c.brand.banner;delete c.brand.hero;}return c;}
+/* last version both sides agreed on — lets a merge tell "changed here" from "old copy" */
+const BASE_KEY=KEY+'-base';
+const getBase=()=>{try{const t=localStorage.getItem(BASE_KEY);return t?JSON.parse(t):null;}catch(e){return null;}};
+const setBase=o=>{try{localStorage.setItem(BASE_KEY,JSON.stringify(o));}catch(e){try{localStorage.removeItem(BASE_KEY);}catch(e2){}}};
+/* 3-way merge: keep what changed on either side; only a real clash prefers this device */
+function threeWay(b,r,l){const J=JSON.stringify;
+  if(J(l)===J(b))return r;if(J(r)===J(b)||J(r)===J(l))return l;
+  const isRecs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&'id' in x);
+  if(isRecs(r)&&isRecs(l)&&(b==null||isRecs(b))){const B=new Map((b||[]).map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x]));const out=[];
+    const ids=[...r.map(x=>x.id),...l.map(x=>x.id).filter(id=>!R.has(id))];
+    ids.forEach(id=>{const bv=B.get(id),rv=R.get(id),lv=L.get(id);
+      if(rv&&lv)out.push(threeWay(bv,rv,lv));
+      else if(rv){if(bv&&J(bv)===J(rv))return;out.push(rv);}
+      else if(lv){if(bv&&J(bv)===J(lv))return;out.push(lv);}});
+    return out;}
+  const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  if(isObj(r)&&isObj(l)&&(b==null||isObj(b))){const o={};const bb=b||{};
+    new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{const inR=k in r,inL=k in l,inB=k in bb;
+      if(inR&&inL)o[k]=threeWay(bb[k],r[k],l[k]);
+      else if(inR){if(inB&&J(bb[k])===J(r[k]))return;o[k]=r[k];}
+      else{if(inB&&J(bb[k])===J(l[k]))return;o[k]=l[k];}});
+    return o;}
+  return l;}
+function keepLocalImages(M,L){const by=new Map((L.payments||[]).map(p=>[p.id,p]));(M.payments||[]).forEach(p=>{const o=by.get(p.id);if(!p.img&&o&&o.img&&(o.imgRef===p.imgRef||!p.imgRef))p.img=o.img;});
+  if(M.brand&&L.brand)['logo','banner','hero'].forEach(k=>{if(!M.brand[k]&&L.brand[k]&&(L.brand[k+'Ref']===M.brand[k+'Ref']||!M.brand[k+'Ref']))M.brand[k]=L.brand[k];});return M;}
 function mergeVal(r,l){
   const isRecs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&'id' in x);
   if(Array.isArray(r)&&Array.isArray(l)){if(isRecs(r)&&isRecs(l)){const m=new Map(r.map(x=>[x.id,x]));l.forEach(x=>m.set(x.id,m.has(x.id)?mergeVal(m.get(x.id),x):x));return[...m.values()];}return l;}
   if(r&&l&&typeof r==='object'&&typeof l==='object'){const o={...r};for(const k in l)o[k]=(k in r)?mergeVal(r[k],l[k]):l[k];return o;}
   return l===undefined?r:l;
 }
-function markDirty(){if(!syOn())return;SY.dirty=true;saveSync();setSyncStatus('wait');clearTimeout(syTimer);syTimer=setTimeout(syPush,1500);}
+function markDirty(){if(!syOn())return;SY.dirty=true;SY.rev=(SY.rev||0)+1;saveSync();setSyncStatus('wait');clearTimeout(syTimer);syTimer=setTimeout(syPush,1500);}
 async function uploadImages(){
   for(const p of S.payments){if(p.img&&!p.imgRef){const ref=`img/${p.date||'nodate'}-${uid()}.jpg`;const r=await gh('PUT',ref,{message:'Add payment proof',content:p.img.split(',')[1]});if(!r.ok)throw new Error('image upload '+r.status);p.imgRef=ref;}}
   const B=S.brand||{};
@@ -2757,11 +2784,11 @@ async function syPush(){
   try{
     await uploadImages();
     await uploadFiles();
-    const body={message:'Update wedding data',content:b64enc(JSON.stringify(stripped()))};if(SY.sha)body.sha=SY.sha;
+    const rev=SY.rev||0,snap=stripped();const body={message:'Update wedding data',content:b64enc(JSON.stringify(snap))};if(SY.sha)body.sha=SY.sha;
     const r=await gh('PUT',DATA_FILE,body);
     if(r.status===409||r.status===422){syBusy=false;if(++syConflicts>3){setSyncStatus('err','Could not save — data changed on another device. Tap “Sync now”.');return;}await syPull();return;}
     if(!r.ok)throw new Error(r.status===401?'Token invalid or expired':r.status===403||r.status===404?'No access to the data repo — check token permissions':'GitHub error '+r.status);
-    const j=await r.json();SY.sha=j.content.sha;SY.dirty=false;SY.last=Date.now();syConflicts=0;saveSync();setSyncStatus('ok');
+    const j=await r.json();SY.sha=j.content.sha;setBase(snap);if((SY.rev||0)===rev)SY.dirty=false;else syAgain=true;SY.last=Date.now();syConflicts=0;saveSync();setSyncStatus('ok');
   }catch(e){setSyncStatus('err',(e.message||e)+' — will retry when you make the next change or tap “Sync now”.');}
   syBusy=false;if(syAgain){syAgain=false;syPush();}
 }
@@ -2776,11 +2803,13 @@ async function syPull(){
     if(meta.sha===SY.sha){syReady=true;return SY.dirty?syPush():setSyncStatus('ok');}
     const text=meta.content?b64dec(meta.content):await (await gh('GET',DATA_FILE,null,true)).text();
     const remote=JSON.parse(text);
-    if(SY.dirty){S=mergeVal(remote,S);}
+    const base=getBase();let pushAfter=false;
+    if(base){const L=stripped();const M=threeWay(base,remote,L);pushAfter=JSON.stringify(M)!==JSON.stringify(remote);S=keepLocalImages(M,S);SY.dirty=pushAfter;}
+    else if(SY.dirty){S=mergeVal(remote,S);}
     else{const keep={};S.payments.forEach(p=>{if(p.img&&p.imgRef)keep[p.imgRef]=p.img;});const ob=S.brand||{};
       S=remote;S.payments.forEach(p=>{if(!p.img&&keep[p.imgRef])p.img=keep[p.imgRef];});
       if(S.brand){['logo','banner','hero'].forEach(k=>{if(!S.brand[k]&&ob[k]&&ob[k+'Ref']===S.brand[k+'Ref'])S.brand[k]=ob[k];});}}
-    migrate();SY.sha=meta.sha;syReady=true;saveLocal();saveSync();render();
+    migrate();SY.sha=meta.sha;setBase(remote);syReady=true;saveLocal();saveSync();render();
     if(SY.dirty)syPush();else{SY.last=SY.last||Date.now();setSyncStatus('ok');}
   }catch(e){setSyncStatus('err',(e.message||e));}
 }
@@ -2842,6 +2871,25 @@ function renderPairBox(){
     :`<div><b>Connecting a new phone?</b><div class="muted">You don't need to type anything. On the device that's already connected (✅), open <b>More → 📱 Add another device</b> and scan the QR code with this phone's camera.</div></div>`;
   $('syPair').style.display=syOn()?'':'none';
 }
+async function ghRaw(url,raw){return fetch(url,{cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:raw?'application/vnd.github.raw':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});}
+async function recoverPrices(){if(!syOn())return toast('Connect GitHub sync first');
+  const base=`https://api.github.com/repos/${encodeURIComponent(SY.owner)}/${encodeURIComponent(SY.repo)}`;toast('Searching GitHub history…');
+  try{const cr=await ghRaw(`${base}/commits?path=${encodeURIComponent(DATA_FILE)}&per_page=60`);if(!cr.ok)throw new Error('history '+cr.status);const commits=await cr.json();
+    const found=new Map();/* key vid|iid -> {v,it,amt,when} */
+    const itemByKey=new Map(S.items.map(i=>[(i.g||'plan')+'|'+i.name.trim(),i]));
+    for(const c of commits){const r=await ghRaw(`${base}/contents/${DATA_FILE}?ref=${c.sha}`,true);if(!r.ok)continue;let old;try{old=JSON.parse(await r.text());}catch(e){continue;}
+      const oldItems=new Map((old.items||[]).map(i=>[i.id,i]));
+      Object.entries(old.quotes||{}).forEach(([vid,q])=>{const v=S.vendors.find(x=>x.id===vid);if(!v||!q)return;
+        Object.entries(q).forEach(([iid,val])=>{const n=+val;if(!(n>0))return;let it=S.items.find(i=>i.id===iid);
+          if(!it){const oi=oldItems.get(iid);if(oi)it=itemByKey.get((oi.g||'plan')+'|'+oi.name.trim());}
+          if(!it||ikey(v.group)!==(it.g||'plan'))return;const cur=+((S.quotes[vid]||{})[it.id]);if(cur>0)return;
+          const k=vid+'|'+it.id;if(!found.has(k))found.set(k,{v,it,amt:n,when:c.commit&&c.commit.author&&c.commit.author.date});});});}
+    const L=[...found.values()];if(!L.length)return toast('No missing prices found in history ✓');
+    openSheet('🕘 Recover lost prices',`<p class="full" style="margin:0 0 6px">These prices were in an earlier saved version but are empty now. Tick the ones to bring back.</p>`+
+      L.map((x,k)=>`<label class="full rcv"><input type="checkbox" name="r${k}" value="1" checked> <span><b>${esc(x.v.name)}</b> — ${esc(x.it.name)}<small>${x.when?'saved '+new Date(x.when).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></span><b>${inr(x.amt)}</b></label>`).join(''),
+      d=>{let n=0;L.forEach((x,k)=>{if(d['r'+k]){(S.quotes[x.v.id]||={})[x.it.id]=x.amt;n++;}});save();render();toast(`Restored ${n} price${n===1?'':'s'} ✓`);},'Restore');}
+  catch(e){toast('Could not read history: '+(e.message||e));}}
+$('syRecover').onclick=recoverPrices;
 $('syNow').onclick=()=>{if(!syOn())return toast('Connect first');syConflicts=0;syPull();};
 $('syOff').onclick=()=>ask('Disconnect this device from GitHub? Your data stays on this device and on GitHub.','Disconnect').then(()=>{SY={owner:SY.owner,repo:SY.repo,token:'',sha:null,dirty:false,last:0};saveSync();syReady=false;setSyncStatus('off');toast('Disconnected');});
 $('syncBtn').onclick=()=>{document.querySelector('#nav [data-tab="more"]').click();setTimeout(()=>$('syncCard').scrollIntoView({behavior:'smooth'}),100);};
