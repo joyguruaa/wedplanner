@@ -258,6 +258,28 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .sl-foot{text-align:center;color:var(--muted);font-size:12.5px;margin:18px 0 90px}
 @media(max-width:700px){.sl-stats{grid-template-columns:repeat(6,1fr)}.sl-stats>div{grid-column:span 2}.sl-stats>div:nth-child(n+4){grid-column:span 3}.sl-groups{grid-template-columns:1fr}.sl-hero{padding:16px;gap:12px}.sl-ring{flex-basis:72px;height:72px}.sl-ring b{font-size:17px}.sl-ic{flex-basis:52px;height:52px;font-size:28px}}
 .rcv{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer}.rcv span{flex:1}.rcv small{display:block;font-size:11.5px;color:var(--muted)}.rcv input{width:auto}
+.undobar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,30px);z-index:120;display:flex;gap:12px;align-items:center;padding:10px 10px 10px 16px;border-radius:14px;background:#3D0711;color:#FFF3E6;border:1px solid rgba(246,196,83,.55);box-shadow:0 12px 30px rgba(0,0,0,.3);font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 24px)}
+.undobar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.undobar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undobar button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#F6C453;color:#3D0711;cursor:pointer;white-space:nowrap}
+@media(min-width:900px){.undobar{bottom:28px}}
+.bin-list{display:grid;gap:6px}.bin-row{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface2)}.bin-row .grow{flex:1;min-width:0}.bin-row .nm{font-weight:600;font-size:14px}.bin-row .meta{font-size:12px;color:var(--muted)}.bic{font-size:18px}
+.ren{border:0;background:transparent;cursor:pointer;font-size:12px;opacity:.45;padding:2px 4px;border-radius:6px;vertical-align:middle}.ren:hover{opacity:1;background:var(--surface2)}
+.ren-in{width:100%;padding:8px 10px;border:1.5px solid var(--gold);border-radius:10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink);resize:vertical;display:block;margin-bottom:4px}
+.qx{border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:18px;padding:14px;margin:4px 0 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface))}
+.qx-top b{font-size:15px}.qx-top small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.qx-head,.qx-row{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px 30px;gap:6px;align-items:center}
+.qx-head{font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 4px;padding:0 4px}
+.qx-row{margin-bottom:6px}.qx-row input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-size:14.5px;color:var(--ink)}
+.qx-row input[data-qxf=price]{text-align:right}.qx-row input:focus,.qx-tot input:focus{outline:2px solid var(--gold)}.qx-row input.bad,.qx-tot input.bad{outline:2px solid var(--bad)}
+.qx-tot{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:14px;background:var(--surface);border:1px dashed var(--gold)}
+.qx-tot span{font-weight:700}.qx-tot small{display:block;font-size:11.5px;color:var(--muted)}.qx-tot input{width:170px;padding:12px;border:1.5px solid var(--gold);border-radius:12px;font:inherit;font-size:20px;font-weight:700;text-align:right;background:var(--surface2);color:var(--ink)}
+.qx-sum{margin-top:8px;font-size:13px}
+.qe-cmp{margin:6px 0}.qe-cmp>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}.qe-cmp>summary .muted{font-weight:400;font-size:12px}
+@media(max-width:600px){.qx-head{display:none}.qx-row{grid-template-columns:1fr 1fr 30px;padding:8px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}.qx-row input[data-qxf=name]{grid-column:1/-1}.qx-row .x{grid-row:2;grid-column:3}.qx-tot input{width:100%}}
+.qxv-list{display:grid;gap:2px}.qxv-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.qxv-row .no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--brand)}
+.qxv-row .nm{font-size:14.5px;line-height:1.35}.qxv-row .qty{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--surface2);white-space:nowrap}.qxv-row .pr{font-weight:700;text-align:right;white-space:nowrap}.qxv-row .pr small{font-weight:500;color:var(--muted)}
+.qxv-tot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#B3122E,#6E0A1E);color:#fff}.qxv-tot b{font-family:'Tiro Bangla',serif;font-size:22px;color:#F6C453}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -859,6 +881,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
       <label class="f"><span>Budget (₹)</span><input type="number" id="budget" inputmode="numeric"></label>
     </div>
     <div class="card" id="plansCard"></div>
+    <div class="card" id="binCard"></div>
     <div class="card" id="notifyCard"></div>
     <div class="card" id="syncCard">
       <div class="head"><h2>☁️ Auto-save to GitHub</h2><span class="pill" id="syPill">Off</span></div>
@@ -929,7 +952,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.03-a</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.04-c</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -953,6 +976,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
 <div id="shareView"></div>
 <nav class="bottom sv-nav" id="svNav"></nav>
 <div class="toast" id="toast"></div>
+<div class="undobar" id="undoBar"><span id="undoTxt"></span><button type="button" id="undoBtn">↩ Undo</button></div>
 
 <script>
 /* ================= DATA ================= */
@@ -1104,6 +1128,8 @@ function migrate(){
   if(!S.notify)S.notify={on:true,ask:true,ev:{quote:true,booking:true,payment:true,shop:true,rem:false},rec:[{id:'r1',name:'Haradhan',phone:'+917501228429',key:''},{id:'r2',name:'Family',phone:'+919143100826',key:''}]};
   if(!S.notiLog)S.notiLog=[];
   if(!S.trips)S.trips=[];
+  if(!S.trash)S.trash=[];
+  if(!S.qx)S.qx={};
   DEFAULT_GROUPS.forEach(dg=>{if(!S.groups.some(x=>x.id===dg.id))S.groups.splice(DEFAULT_GROUPS.indexOf(dg),0,{...dg});});
   if(!S.items.some(i=>!i.g&&i.name===PACKAGE_ITEM))S.items.push({id:uid(),sec:'অন্যান্য',name:PACKAGE_ITEM,skip:true});
   if(!S.items.some(i=>i.g==='photo'))S.items.push(...mkItems(PHOTO_ITEMS,'photo'));
@@ -1111,7 +1137,7 @@ function migrate(){
 }
 migrate();
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('⚠️ Storage full — download a backup and remove some old screenshots');return false;}};
-const save=()=>{S.updatedAt=Date.now();const ok=saveLocal();if(typeof markDirty==='function')markDirty();if(typeof feedSchedule==='function')setTimeout(feedSchedule,0);return ok;};
+const save=()=>{if(typeof trashCatch==='function')trashCatch();S.updatedAt=Date.now();const ok=saveLocal();if(typeof markDirty==='function')markDirty();if(typeof feedSchedule==='function')setTimeout(feedSchedule,0);return ok;};
 saveLocal();
 
 /* ================= HELPERS ================= */
@@ -1134,7 +1160,11 @@ const isPkg=it=>it.name===PACKAGE_ITEM||it.name==='মোট দাম'||/^(full
 function countedIds(vid){const q=S.quotes[vid]||{},its=vgItems(vid).filter(it=>+q[it.id]>0);
   const pk=its.filter(isPkg);if(pk.length)return new Set(pk.map(i=>i.id));
   const on=its.filter(i=>!i.skip);return new Set((on.length?on:its).map(i=>i.id));}
-const vendorTotal=vid=>{const q=S.quotes[vid]||{},c=countedIds(vid);return vgItems(vid).reduce((a,it)=>a+(c.has(it.id)?(+q[it.id]||0):0),0);};
+const qxOf=vid=>(S.qx||{})[vid]||{total:'',lines:[]};
+const qxLines=vid=>(qxOf(vid).lines||[]).filter(l=>(l.name||'').trim());
+const qxSum=vid=>qxLines(vid).reduce((a,l)=>a+(+l.price||0),0);
+/* vendor total: a quoted package/total wins; otherwise item-wise prices (shared items + vendor's own list) */
+const vendorTotal=vid=>{const X=qxOf(vid);if(+X.total>0)return +X.total;const q=S.quotes[vid]||{},c=countedIds(vid);return vgItems(vid).reduce((a,it)=>a+(c.has(it.id)?(+q[it.id]||0):0),0)+qxSum(vid);};
 const quotedCount=vid=>{const q=S.quotes[vid]||{};return vgItems(vid).filter(it=>+q[it.id]>0).length;};
 const listOf=i=>S.shop.lists.find(l=>l.id===i.list)||{};
 const shopPaid=i=>!!(i.payId&&S.payments.some(p=>p.id===i.payId));
@@ -1247,7 +1277,42 @@ function mergeVendor(src,dst){const A=S.vendors.find(x=>x.id===src),B=S.vendors.
     (S.files||[]).forEach(f=>{if(f.own===bookOwn(ba))f.own=bookOwn(bb);});
     S.bookings=S.bookings.filter(b=>b!==ba);bb.vid=dst;bb.name=B.name;}
   else if(ba){ba.vid=dst;ba.name=B.name;}
+  if((S.qx||{})[src]){const a=S.qx[src],b2=(S.qx[dst]||={total:'',lines:[]});b2.lines=[...(b2.lines||[]),...(a.lines||[])];if(!(+b2.total>0))b2.total=a.total;delete S.qx[src];}
   S.vendors=S.vendors.filter(x=>x.id!==src);save();render();}
+
+/* rename a price item (shared by all vendors in that category) */
+function renameItem(id,btn){const it=S.items.find(i=>i.id===id);if(!it)return;
+  const inSheet=btn&&btn.closest('#sheet .qe-row');
+  if(inSheet){const nm=btn.closest('.nm');if(nm.querySelector('textarea'))return;const box=document.createElement('textarea');box.className='ren-in';box.rows=Math.min(4,Math.ceil(it.name.length/40)+1);box.value=it.name;
+    nm.querySelector('[data-nmtxt]').hidden=true;btn.hidden=true;nm.prepend(box);box.focus();box.select();
+    let fin=false;const done=ok=>{if(fin)return;fin=true;const v=box.value.trim();if(ok&&v&&v!==it.name){it.name=v;save();toast('Item renamed');}nm.querySelector('[data-nmtxt]').textContent=(isPkg(it)?'📦 ':'')+it.name;nm.querySelector('[data-nmtxt]').hidden=false;btn.hidden=false;box.remove();};
+    box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();done(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false);}});
+    box.addEventListener('blur',()=>done(true));return;}
+  openSheet('✏️ Rename item',`<label class="f full"><span>Item name</span><textarea name="nm" rows="3" required>${esc(it.name)}</textarea></label><p class="hint full" style="margin:0">Prices stay the same — the new name shows for every vendor in this category.</p>`,d=>{const v=(d.nm||'').trim();if(!v)return false;it.name=v;save();render();toast('Item renamed');},'Save');}
+
+/* ---------- vendor's own quoted items (name · qty · optional price) + total ---------- */
+function qxRow(l){return`<div class="qx-row" data-qxl="${l.id}"><input data-qxf="name" value="${esc(l.name||'')}" placeholder="Item — e.g. Rajanigandha stage décor"><input data-qxf="qty" value="${esc(l.qty||'')}" placeholder="Qty — 2 pcs"><input data-qxf="price" inputmode="decimal" value="${esc(l.price||'')}" placeholder="₹ (optional)"><button type="button" class="x" data-qxdel="${l.id}" title="Remove">✕</button></div>`;}
+function qxBlock(vid){const X=qxOf(vid);const L=X.lines||[];
+  return`<div class="qx">
+    <div class="qx-top"><div><b>📋 What the vendor quoted</b><small>Items & quantity — add a price only if the vendor gave it item-wise</small></div></div>
+    <div class="qx-head"><span>Item</span><span>Qty</span><span>Price</span><span></span></div>
+    <div data-qxlist>${(L.length?L:[]).map(qxRow).join('')}</div>
+    <button type="button" class="btn sm soft" data-qxadd>+ Add item</button>
+    <div class="qx-tot"><label><span>💰 Total price given by vendor</span><small>Fill this if the vendor quoted one price for everything — it becomes the vendor’s total</small></label><input data-qxtot inputmode="decimal" value="${esc(X.total||'')}" placeholder="e.g. 25000"></div>
+    <div class="qx-sum" data-qxsum>${qxSumText(vid)}</div></div>`;}
+function qxSumText(vid){const X=qxOf(vid),n=qxLines(vid).length,ip=qxSum(vid);
+  if(+X.total>0)return`✅ Vendor total <b>${inr(+X.total)}</b>${n?` for ${n} item${n>1?'s':''}`:''}${ip?` <span class="muted">(item prices add up to ${inr(ip)})</span>`:''}`;
+  return n?(ip?`Item-wise total <b>${inr(ip)}</b>`:`${n} item${n>1?'s':''} listed · add the total price or item prices`):'Add the items the vendor listed, then the total price.';}
+function qxSave(vid){(S.qx||={})[vid]=S.qx[vid]||{total:'',lines:[]};save();const t=$('sheet').querySelector('[data-qetot]');if(t)t.textContent=inr(vendorTotal(vid));const sm=$('sheet').querySelector('[data-qxsum]');if(sm)sm.innerHTML=qxSumText(vid);}
+document.addEventListener('input',e=>{const t=e.target;if(!QE)return;
+  if(t.dataset.qxtot!==undefined){const n=parseAmt(t.value);t.classList.toggle('bad',Number.isNaN(n));if(Number.isNaN(n))return;(S.qx||={});const X=(S.qx[QE]||={total:'',lines:[]});X.total=n===''?'':n;qxSave(QE);}
+  if(t.dataset.qxf){const id=t.closest('[data-qxl]').dataset.qxl;const X=(S.qx[QE]||={total:'',lines:[]});const l=X.lines.find(x=>x.id===id);if(!l)return;
+    if(t.dataset.qxf==='price'){const n=parseAmt(t.value);t.classList.toggle('bad',Number.isNaN(n));if(Number.isNaN(n))return;l.price=n===''?'':n;}else l[t.dataset.qxf]=t.value;qxSave(QE);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qxadd],[data-qxdel]');if(!b||!QE)return;const X=((S.qx||={})[QE]||={total:'',lines:[]});
+  if(b.dataset.qxadd!==undefined){const l={id:uid(),name:'',qty:'',price:''};X.lines.push(l);$('sheet').querySelector('[data-qxlist]').insertAdjacentHTML('beforeend',qxRow(l));$('sheet').querySelector(`[data-qxl="${l.id}"] input`).focus();return;}
+  if(b.dataset.qxdel){X.lines=X.lines.filter(x=>x.id!==b.dataset.qxdel);b.closest('[data-qxl]').remove();qxSave(QE);}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset||!e.target.dataset.qxf)return;e.preventDefault();const row=e.target.closest('[data-qxl]');const ins=[...row.querySelectorAll('input')];const i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();else{const n=row.nextElementSibling;if(n)n.querySelector('input').focus();else $('sheet').querySelector('[data-qxadd]').click();}});
 /* ---------- easy price entry ---------- */
 function setQuote(vid,iid,n){if(n===''||n===0){if(S.quotes[vid])delete S.quotes[vid][iid];}else(S.quotes[vid]||={})[iid]=n;if(typeof quoteNotifyLater==='function')quoteNotifyLater(vid);}
 function newItem(g,name,sec){const it={id:uid(),name,sec:sec||'অতিরিক্ত (ভেন্ডর যা দিয়েছে)',skip:false};if(ikey(g)!=='plan')it.g=g;S.items.push(it);return it;}
@@ -1256,15 +1321,16 @@ function quoteEntry(vid){
   if($('vdlg').open)$('vdlg').close();
   const v=S.vendors.find(x=>x.id===vid);if(!v)return;QE=vid;
   const q=S.quotes[vid]||{},items=itemsFor(v.group),secs=[...new Set(items.map(i=>i.sec))];
-  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip&&!isPkg(it)?'off':''}"><span class="nm">${isPkg(it)?'📦 ':''}${esc(it.name)}${isPkg(it)?'<br><small class="muted">If filled, this becomes the vendor’s total</small>':''}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><button type="button" class="qe-del" data-qedel="${it.id}" title="Remove this item from the list">✕</button><span class="eq"></span></div>`).join('')).join('');
+  const rows=secs.map(sec=>`<div class="qe-sec"><span>${esc(sec)}</span></div>`+items.filter(i=>i.sec===sec).map(it=>`<div class="qe-row ${it.skip&&!isPkg(it)?'off':''}"><span class="nm"><span data-nmtxt>${isPkg(it)?'📦 ':''}${esc(it.name)}</span> <button type="button" class="ren" data-iren="${it.id}" title="Rename item">✏️</button>${isPkg(it)?'<br><small class="muted">If filled, this becomes the vendor’s total</small>':''}</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="₹ —" value="${esc(q[it.id]??'')}" data-qi="${it.id}"><button type="button" class="qe-del" data-qedel="${it.id}" title="Remove this item from the list">✕</button><span class="eq"></span></div>`).join('')).join('');
   openSheet(`✍️ ${esc(v.name)} — prices`,`<div class="full">
     <div class="qe-top"><input class="search" style="margin:0;flex:1" placeholder="🔍 Find item…" data-qefind><div class="tot"><small>Total</small><b data-qetot>${inr(vendorTotal(vid))}</b></div></div>
-    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted. Tap ✕ to remove an item you don’t need. If the vendor gave only one total, fill the 📦 package row.</p>
-    <div data-qerows>${rows||'<div class="empty">No items yet — add one below.</div>'}</div>
-    <div class="qe-new"><span class="lbl">➕ Vendor quoted something not in the list? Add it here</span><input data-qenm placeholder="Item / service name" list="qeitems"><input data-qepr inputmode="decimal" placeholder="Price"><button type="button" class="btn sm" data-qenew>Add</button></div>
+    <p class="qe-help">Type prices any way — <code>15000</code> <code>15k</code> <code>1.5L</code> <code>২ লাখ</code> <code>200x350</code> <code>12000+3000</code>. Saved as you type. Leave blank if not quoted. Tap ✕ to remove an item you don’t need. If the vendor gave one total price, type it in 💰 Total price.</p>
+    ${qxBlock(vid)}
+    ${rows?`<details class="qe-cmp" ${rows&&Object.values(q).some(x=>+x>0)?'open':''}><summary>⚖️ Compare items <span class="muted">— same list for every ${esc(GR(v.group).title)} vendor, for side-by-side prices</span></summary><div data-qerows>${rows}</div></details>`:'<div data-qerows></div>'}
+    <div class="qe-new"><span class="lbl">➕ Add a compare item (shows for all vendors in this category)</span><input data-qenm placeholder="Item / service name" list="qeitems"><input data-qepr inputmode="decimal" placeholder="Price"><button type="button" class="btn sm" data-qenew>Add</button></div>
     <datalist id="qeitems">${items.map(i=>`<option value="${esc(i.name)}">`).join('')}</datalist></div>`,
-  ()=>{QE=null;render();},'Done');
-  const first=$('sheet').querySelector('[data-qi]');if(first)setTimeout(()=>first.focus(),60);
+  ()=>{const X=(S.qx||{})[QE];if(X){X.lines=(X.lines||[]).filter(l=>(l.name||'').trim()||l.qty||l.price);save();}QE=null;render();},'Done');
+  if(!(S.qx[vid]&&S.qx[vid].lines&&S.qx[vid].lines.length)&&!Object.values(S.quotes[vid]||{}).some(x=>+x>0)){}
 }
 function qeAddNew(){const vid=QE,v=S.vendors.find(x=>x.id===vid);if(!v)return;
   const nm=$('sheet').querySelector('[data-qenm]'),pr=$('sheet').querySelector('[data-qepr]');const name=nm.value.trim(),n=parseAmt(pr.value);
@@ -1295,7 +1361,7 @@ $('sheet').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.ta
   else if(t.dataset.qepr!==undefined){e.preventDefault();qeAddNew();}
   else if(t.dataset.qefind!==undefined){e.preventDefault();}
 });
-$('dlg').addEventListener('close',()=>{if(QE){QE=null;render();}});
+$('dlg').addEventListener('close',()=>{if(QE){const X=(S.qx||{})[QE];if(X){X.lines=(X.lines||[]).filter(l=>(l.name||'').trim()||l.qty||l.price);save();}QE=null;render();}});
 function quickPrice(g,pre={}){
   const G=GR(g),V=S.vendors.filter(v=>v.group===g),items=itemsFor(g);
   openSheet(`＋ Add price — ${G.icon} ${esc(G.title)}`,
@@ -1465,7 +1531,7 @@ function renderQuote(g){
     return`<div class="vcard ${BK?'booked':anyBooked?'dim':''} ${!BK&&rank===0&&ranked.length>1?'win':''}" data-openv="${v.id}" role="button" tabindex="0">
       ${BK?`<div class="bk-ribbon">✅ BOOKED</div>`:''}
       <span class="rank">${BK?'':rank===0&&ranked.length>1?'<span class="pill ok">🏆 Cheapest</span>':rank>0?`<span class="pill gold">#${rank+1}</span>`:''}</span>
-      <div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${colorFor(v.name)}">${esc(initials(v.name))}</div><div style="min-width:0"><div class="nm" style="font-weight:600">${esc(v.name)}</div><div class="muted">${n} items priced${bm.wins[v.id]?` · cheapest on ${bm.wins[v.id]}`:''}</div></div></div>
+      <div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${colorFor(v.name)}">${esc(initials(v.name))}</div><div style="min-width:0"><div class="nm" style="font-weight:600">${esc(v.name)}</div><div class="muted">${qxLines(v.id).length?`📋 ${qxLines(v.id).length} items quoted${+qxOf(v.id).total>0?' · total price':''}`:`${n} items priced`}${bm.wins[v.id]?` · cheapest on ${bm.wins[v.id]}`:''}</div></div></div>
       <div class="tot">${inr(t)}</div>
       ${BK?`<div class="bk-line"><b>Booked for ${inr(BK.amt)}</b> · paid ${inr(bpd)}${BK.amt-bpd>0?` · <span class="neg">${inr(BK.amt-bpd)} left</span>`:' · ✓ fully paid'}<div class="track" style="margin-top:6px"><i class="p" style="width:${BK.amt?Math.min(100,bpd/BK.amt*100):0}%"></i></div></div>`:''}
       <div class="muted">${v.phone?`📞 ${esc(v.phone)} · `:''}${tm.adv?`Advance ${esc(advLabel(v.id))} · `:''}${tm.gst&&tm.gst!=='?'?`Transport/GST incl: ${esc(tm.gst)}`:'Terms not added'}${tm.dates?` · ${esc(tm.dates)}`:''}${tm.note?` · ${esc(tm.note)}`:''}${docCount('v:'+v.id)?` · 📎 ${docCount('v:'+v.id)}`:''}</div>
@@ -1483,7 +1549,7 @@ function renderQuote(g){
     return`<details class="sec" data-key="${esc(key)}" ${open||q?'open':''}><summary><span>${esc(sec)}</span><span class="muted">${items.length} items</span></summary><div class="scroll"><table>
       <thead><tr><th class="stick">Item</th><th>☑</th>${V.map(v=>`<th class="num">${esc(v.name)}</th>`).join('')}<th></th></tr></thead><tbody>
       ${items.map(it=>{const ps=V.map(v=>+(S.quotes[v.id]||{})[it.id]||0).filter(p=>p>0);const mn=ps.length>1?Math.min(...ps):null;
-        return`<tr class="${it.skip?'off':''}"><td class="stick">${esc(it.name)}</td><td><input type="checkbox" class="chk" data-inc="${it.id}" ${it.skip?'':'checked'}></td>${V.map(v=>{const val=(S.quotes[v.id]||{})[it.id]??'';return`<td class="num ${mn!==null&&+val===mn?'best':''}"><input class="cell" type="text" inputmode="decimal" enterkeyhint="next" placeholder="—" value="${esc(val)}" data-q="${v.id}|${it.id}"></td>`;}).join('')}<td><button class="x" data-deli="${it.id}" title="Remove item">✕</button></td></tr>`;}).join('')}
+        return`<tr class="${it.skip?'off':''}"><td class="stick">${esc(it.name)} <button class="x ren" data-iren="${it.id}" title="Rename item">✏️</button></td><td><input type="checkbox" class="chk" data-inc="${it.id}" ${it.skip?'':'checked'}></td>${V.map(v=>{const val=(S.quotes[v.id]||{})[it.id]??'';return`<td class="num ${mn!==null&&+val===mn?'best':''}"><input class="cell" type="text" inputmode="decimal" enterkeyhint="next" placeholder="—" value="${esc(val)}" data-q="${v.id}|${it.id}"></td>`;}).join('')}<td><button class="x" data-deli="${it.id}" title="Remove item">✕</button></td></tr>`;}).join('')}
       ${V.length?`<tr class="sumrow"><td class="stick">Subtotal</td><td></td>${secTot.map(t=>`<td class="num">${inr(t)}</td>`).join('')}<td></td></tr>`:''}
       </tbody></table></div></details>`;
   }).join('');
@@ -1696,7 +1762,8 @@ function quoteText(vid){
   const v=S.vendors.find(x=>x.id===vid),G=GR(v.group),tot=vendorTotal(vid);
   const peers=S.vendors.filter(x=>x.group===v.group).map(x=>({x,t:vendorTotal(x.id)})).filter(o=>o.t>0).sort((a,b)=>a.t-b.t);const r=peers.findIndex(o=>o.x.id===vid);
   const rank=peers.length>1?(r===0?`★ Cheapest of ${peers.length} quotes`:r>0?`#${r+1} of ${peers.length} quotes (+${inr(tot-peers[0].t)})`:''):'';
-  return `*${v.name}* — ${G.title} quotation\nTotal: *${inr(tot)}*${rank?'\n'+rank:''}\n\n➜ View full quotation:\n{LINK}`;
+  const QL=qxLines(vid);const ql=QL.length?'\n\n'+QL.slice(0,15).map(l=>`• ${l.name}${l.qty?' — '+l.qty:''}${+l.price?' — '+inr(+l.price):''}`).join('\n')+(QL.length>15?`\n…and ${QL.length-15} more`:''):'';
+  return `*${v.name}* — ${G.title} quotation\nTotal: *${inr(tot)}*${rank?'\n'+rank:''}${ql}\n\n➜ View full quotation:\n{LINK}`;
 }
 function compareText(g){
   const G=GR(g),V=S.vendors.filter(v=>v.group===g).map(v=>({v,t:vendorTotal(v.id)})).filter(o=>o.t>0).sort((a,b)=>a.t-b.t);
@@ -1743,7 +1810,7 @@ function quotePayload(vid){
   const sn=[...new Set(items.map(i=>i.sec))];
   return{t:'q',T:WTITLE(),gi:G.icon,gt:G.title,n:v.name,ph:v.phone||'',tot:total,r:rank,rn:ranked.length,rd:rank>0?total-ranked[0].t:0,cc:D.cheapCount,
     sn,secs:secs.map(s=>[s.name,s.amt]),it:items.map(i=>[sn.indexOf(i.sec),i.name,i.price,i.skip?1:0,i.compared?(i.cheapest?0:i.diff):null]),
-    cmp:ranked.map(o=>[o.x.name,o.t,o.x.id===vid?1:0]),tm:{a:advLabel(vid),g:tm.gst&&tm.gst!=='?'?tm.gst:'',d:tm.dates||'',n:tm.note||''},dt:Date.now()};
+    ql:qxLines(vid).map(l=>[l.name,l.qty||'',+l.price||0]),qt:+qxOf(vid).total||0,cmp:ranked.map(o=>[o.x.name,o.t,o.x.id===vid?1:0]),tm:{a:advLabel(vid),g:tm.gst&&tm.gst!=='?'?tm.gst:'',d:tm.dates||'',n:tm.note||''},dt:Date.now()};
 }
 function renderQuoteView(P,o={}){
   const secs=P.secs.map(([name,amt],k)=>({name,amt,color:SEC_COLORS[k%SEC_COLORS.length]})),total=P.tot;
@@ -1758,12 +1825,15 @@ function renderQuoteView(P,o={}){
       ${o.close?`<div class="vd-hbtns">${o.vid?`<button class="x" data-editv="${o.vid}" title="Edit / rename / merge">✏️</button><button class="x" data-delv="${o.vid}" title="Delete vendor">🗑</button>`:''}<button class="x" data-vclose title="Close">✕</button></div>`:''}
       <div class="who"><div class="av" style="background:${colorFor(P.n)}">${esc(initials(P.n))}</div><div style="min-width:0"><h2>${esc(P.n)}</h2><div class="cat">${P.gi} ${esc(P.gt)} quotation</div>${P.ph?`<div class="cat">📞 ${esc(P.ph)}</div>`:''}</div></div>
       <div class="vd-total"><div><small>Total quotation</small><b>${inr(total)}</b></div>
-        <div class="vd-tags">${P.r===0&&P.rn>1?'<span>🏆 Cheapest</span>':P.r>0?`<span>#${P.r+1} of ${P.rn}</span><span>+${inr(P.rd)} vs cheapest</span>`:''}<span>${P.it.length} items priced</span>${P.cc&&P.rn>1?`<span>Cheapest on ${P.cc}</span>`:''}</div></div>
+        <div class="vd-tags">${P.r===0&&P.rn>1?'<span>🏆 Cheapest</span>':P.r>0?`<span>#${P.r+1} of ${P.rn}</span><span>+${inr(P.rd)} vs cheapest</span>`:''}${P.ql&&P.ql.length?`<span>📋 ${P.ql.length} items</span>`:''}${P.it.length?`<span>${P.it.length} items priced</span>`:''}${P.cc&&P.rn>1?`<span>Cheapest on ${P.cc}</span>`:''}</div></div>
     </div>
     <div class="vd-main">
       ${secs.length?`<div class="card"><h2>Where the money goes</h2><p class="hint">Share of the total by section</p><div class="vd-chart"><div class="donut">${donut}</div><div class="leg">${secs.map(s=>`<div class="r"><i style="background:${s.color}"></i><span>${esc(s.name)}<span class="pc">${Math.round(s.amt/total*100)}%</span></span><b>${inr(s.amt)}</b></div>`).join('')}</div></div></div>`:''}
       ${P.cmp.length>1?`<div class="card cmp"><h2>Compared with other ${esc(P.gt.toLowerCase())}s</h2>${P.cmp.map(([n,tt,me])=>`<div class="row ${me?'me':''}"><span class="nm">${esc(n)}</span><div class="bar"><i style="width:${tt/maxT*100}%"></i></div><span>${inr(tt)}</span></div>`).join('')}</div>`:''}
-      <div class="card"><div class="head"><h2>Item-wise prices</h2>${o.vid?`<button class="btn sm" data-qe="${o.vid}">✍️ ${P.it.length?'Edit prices':'Add prices'}</button>`:''}</div>${P.it.length?`<div>${list}</div>`:(o.vid?`<div class="empty">No prices entered yet.<br><br><button class="btn" data-qe="${o.vid}">✍️ Add item prices</button></div>`:'<div class="empty">No prices entered yet.</div>')}</div>
+      ${P.ql&&P.ql.length||P.qt?`<div class="card qxv"><div class="head"><h2>📋 Quoted items</h2>${o.vid?`<button class="btn sm" data-qe="${o.vid}">✏️ Edit</button>`:''}</div>
+        <div class="qxv-list">${(P.ql||[]).map(([n,q,pr],k)=>`<div class="qxv-row"><span class="no">${k+1}</span><span class="nm">${esc(n)}</span>${q?`<span class="qty">× ${esc(q)}</span>`:'<span></span>'}<span class="pr">${pr?inr(pr):P.qt?'<small>incl.</small>':'<small>—</small>'}</span></div>`).join('')}</div>
+        <div class="qxv-tot"><span>${P.qt?'Total price (package)':'Item-wise total'}</span><b>${inr(P.qt||(P.ql||[]).reduce((a,x)=>a+x[2],0))}</b></div></div>`:''}
+      ${P.it.length||!(P.ql&&P.ql.length)?`<div class="card"><div class="head"><h2>Item-wise prices</h2>${o.vid?`<button class="btn sm" data-qe="${o.vid}">✍️ ${P.it.length?'Edit prices':'Add prices'}</button>`:''}</div>${P.it.length?`<div>${list}</div>`:(o.vid?`<div class="empty">No prices entered yet.<br><br><button class="btn" data-qe="${o.vid}">✍️ Add item prices</button></div>`:'<div class="empty">No prices entered yet.</div>')}</div>`:''}
       ${o.docs||''}
       <div class="card"><div class="head"><h2>Terms</h2>${o.vid?`<button class="btn sm soft" data-terms="${o.vid}">Edit</button>`:''}</div><div class="terms-grid">
         <div><small>Advance</small><b>${fmtAdv(t.a)}</b></div><div><small>Transport / GST incl.</small><b>${esc(t.g||'—')}</b></div>
@@ -1923,7 +1993,7 @@ async function shareFilesNow(files,text,again=true){files=files.map(fixType);
   if(rest.length){dlFiles(rest);toast(`${rest.length} file${rest.length>1?'s':''} couldn’t be shared directly — saved to attach in WhatsApp`);}}
 async function fileAction(kind,id){
   const f=S.files.find(x=>x.id===id);if(!f)return;
-  if(kind==='del'){return ask(`Delete “${f.name}”?`).then(async()=>{S.files=S.files.filter(x=>x.id!==id);try{await idb.del(id);}catch(e){}if(FURL[id]){URL.revokeObjectURL(FURL[id]);delete FURL[id];}const ref=f.ref;save();refreshDocs(f.own);if(ref&&syOn())ghDelete(ref);toast('Deleted');});}
+  if(kind==='del'){return ask(`Delete “${f.name}”? You can restore it from 🗑 Recently deleted.`).then(()=>{S.files=S.files.filter(x=>x.id!==id);save();refreshDocs(f.own);});}
   toast('Opening…');const url=await fileURL(f);if(!url)return toast(syOn()?'Could not load this file':'This file is on another device — turn on GitHub auto-save to see it here');
   if(kind==='open'){if(f.kind==='image'||f.kind==='video')return viewMedia(url,f.kind,f.name);const w=window.open(url,'_blank');if(!w){const a=document.createElement('a');a.href=url;a.download=f.name;a.click();}return;}
   if(kind==='dl'){const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();return;}
@@ -2463,6 +2533,45 @@ function dupFix(c){const P=S.payments.filter(p=>p.cat===c&&!S.bookings.some(b=>b
   openSheet(`🔗 ${esc(c)} — counted twice?`,`<p class="full" style="margin:0 0 6px">For each item bought in Shopping, choose the payment that paid for it. It will then be counted once, at the payment amount.</p>`+
     I.map(i=>`<label class="f full"><span>🛍️ ${esc(i.name)} — ${inr(+i.act||+i.est||0)} (Shopping)</span><select name="m_${i.id}"><option value="">Different purchase — keep both</option>${P.map(p=>`<option value="${p.id}" ${P.length===1&&I.length===1?'selected':''}>💳 ${esc(payName(p))} — ${inr(p.amt)} · ${fmtDate(p.date)}</option>`).join('')}</select></label>`).join(''),
   d=>{let n=0;I.forEach(i=>{const pid=d['m_'+i.id];if(pid){const p=S.payments.find(x=>x.id===pid);i.payId=pid;i.act=p.amt;n++;}});save();render();toast(n?`Linked ${n} — counted once now`:'Nothing changed');},'Save');}
+
+/* ================= RECYCLE BIN — every delete can be undone ================= */
+const BIN_COLL=[['vendors','Vendor','🏷'],['bookings','Booking','🤝'],['payments','Payment','💳'],['trips','Journey','🚆'],['groups','Category','📂'],['shop.lists','Shopping list','🛍️'],['shop.items','Shopping item','🛒'],['items','Price item','📋'],['files','File','📎'],['rem','Reminder','⏰']];
+const collGet=k=>k.includes('.')?k.split('.').reduce((o,x)=>o&&o[x],S):S[k];
+const recName=(k,r)=>r.name||r.title||(k==='payments'?`${inr(r.amt)} ${payName(r)}`:'')||r.text||r.id;
+const lean=r=>{const c=JSON.parse(JSON.stringify(r));if(c.img&&c.imgRef)c.img='';return c;};
+let BIN_SNAP=null;
+function trashSnap(){const o={};BIN_COLL.forEach(([k])=>{const a=collGet(k)||[];o[k]=new Map(a.map((r,i)=>[r.id,{r,i}]));});o.payTo=new Map((S.payments||[]).map(p=>[p.id,p.to||'']));o.quotes=JSON.parse(JSON.stringify(S.quotes||{}));o.terms=JSON.parse(JSON.stringify(S.terms||{}));BIN_SNAP=o;}
+function trashCatch(){if(!BIN_SNAP){trashSnap();return;}const P=BIN_SNAP,recs=[];
+  BIN_COLL.forEach(([k])=>{const now=new Set((collGet(k)||[]).map(r=>r.id));P[k].forEach((v,id)=>{if(!now.has(id))recs.push({k,i:v.i,r:lean(v.r)});});});
+  if(recs.length){const gone=new Set(recs.map(x=>x.r.id));const q={},t={};
+    Object.entries(P.quotes).forEach(([vid,row])=>{Object.entries(row||{}).forEach(([iid,val])=>{const cur=(S.quotes[vid]||{})[iid];if((gone.has(vid)||gone.has(iid))&&cur===undefined&&val!==''&&val!=null)(q[vid]||={})[iid]=val;});});
+    Object.entries(P.terms).forEach(([vid,tm])=>{if(gone.has(vid)&&!(S.terms||{})[vid])t[vid]=tm;});
+    const rl=[];(S.payments||[]).forEach(p=>{const was=P.payTo.get(p.id);if(was&&gone.has(was)&&p.to!==was)rl.push([p.id,was]);});
+    const main=recs.find(x=>!['items','files'].includes(x.k))||recs[0];const meta=BIN_COLL.find(c=>c[0]===main.k);
+    const label=`${meta[1]}: ${recName(main.k,main.r)}`+(recs.length>1?` (+${recs.length-1} more)`:'');
+    const e={id:uid(),at:Date.now(),label,ic:meta[2],recs,q,t,rl};S.trash=[e,...(S.trash||[])];binPurge(false);showUndo(e);}
+  trashSnap();}
+function binPurge(force){const cut=Date.now()-30*864e5;const keep=[],drop=[];(S.trash||[]).forEach((e,i)=>{(force||e.at<cut||i>=60?drop:keep).push(e);});S.trash=keep;
+  drop.forEach(e=>e.recs.filter(x=>x.k==='files').forEach(x=>{const f=x.r;if((S.files||[]).some(y=>y.id===f.id))return;try{idb.del(f.id);}catch(er){}if(f.ref&&syOn())ghDelete(f.ref);}));}
+function binRestore(eid){const e=(S.trash||[]).find(x=>x.id===eid);if(!e)return;let n=0;
+  [...e.recs].sort((a,b)=>a.i-b.i).forEach(x=>{const a=collGet(x.k);if(!a||a.some(r=>r.id===x.r.id))return;a.splice(Math.min(x.i,a.length),0,x.r);n++;});
+  Object.entries(e.q||{}).forEach(([vid,row])=>{Object.entries(row).forEach(([iid,val])=>{const r=(S.quotes[vid]||={});if(r[iid]===undefined)r[iid]=val;});});
+  Object.entries(e.t||{}).forEach(([vid,tm])=>{(S.terms||={});if(!S.terms[vid])S.terms[vid]=tm;});
+  (e.rl||[]).forEach(([pid,bid])=>{const p=S.payments.find(x=>x.id===pid);if(p&&!p.to)p.to=bid;});
+  S.trash=S.trash.filter(x=>x!==e);trashSnap();save();render();hideUndo();toast(`↩ Restored ${e.label.replace(/ \(\+.*\)$/,'')}${n>1?` and ${n-1} more`:''}`);}
+let UNDO_T;function showUndo(e){const b=$('undoBar');if(!b)return;$('toast').classList.remove('on');$('undoTxt').textContent=`🗑 Deleted ${e.label}`;b.classList.add('on');b.dataset.eid=e.id;clearTimeout(UNDO_T);UNDO_T=setTimeout(hideUndo,8000);}
+function hideUndo(){const b=$('undoBar');if(b)b.classList.remove('on');}
+$('undoBtn').onclick=()=>binRestore($('undoBar').dataset.eid);
+function renderBin(){const el=$('binCard');if(!el)return;const T=S.trash||[];
+  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});};
+  el.innerHTML=`<div class="head"><h2>🗑 Recently deleted</h2>${T.length?'<button class="btn sm line" data-binempty>Empty bin</button>':''}</div>
+    <p class="hint">Anything you delete — vendors, bookings, payments, files, journeys, shopping items — stays here for 30 days. Tap ↩ Restore to bring it back with its prices and terms.</p>
+    ${T.length?`<div class="bin-list">${T.slice(0,30).map(e=>`<div class="bin-row"><span class="bic">${e.ic||'🗑'}</span><div class="grow"><div class="nm">${esc(e.label)}</div><div class="meta">${ago(e.at)}${e.recs.length>1?' · '+e.recs.map(x=>esc(recName(x.k,x.r))).slice(1,4).join(', '):''}</div></div><button class="btn sm" data-binres="${e.id}">↩ Restore</button><button class="x" data-bindel="${e.id}" title="Delete forever">✕</button></div>`).join('')}</div>`:'<div class="empty">Nothing deleted recently.</div>'}`;}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-binres],[data-bindel],[data-binempty]');if(!t)return;const d=t.dataset;
+  if(d.binres)return binRestore(d.binres);
+  if(d.bindel){const x=S.trash.find(y=>y.id===d.bindel);return ask(`Delete “${x.label}” forever? This can’t be undone.`).then(()=>{S.trash=S.trash.filter(y=>y!==x);const keep=S.trash;S.trash=[x];binPurge(true);S.trash=keep;trashSnap();save();renderBin();});}
+  if(d.binempty!==undefined)return ask('Empty the bin? Everything in it is deleted forever.').then(()=>{binPurge(true);trashSnap();save();renderBin();toast('Bin emptied');});});
+trashSnap();
 /* ================= GUEST TRAVEL TICKETS ================= */
 const TMODES={Train:'🚆',Bus:'🚌',Flight:'✈️',Car:'🚗',Other:'🧳'};
 const legArr=l=>[l.dir||'',l.mode||'Train',l.no||'',l.name||'',l.from||'',l.to||'',l.date||'',l.dep||'',l.arr||'',l.pnr||'',l.cls||'',l.coach||'',l.seats||'',l.pax||''];
@@ -2573,6 +2682,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,summary');if(!t){const vc=e.target.closest('[data-openv]');if(vc)openVendor(vc.dataset.openv);else if(e.target.closest('[data-catdd]'))catDrill(e.target.closest('[data-catdd]').dataset.catdd);else if(e.target.closest('[data-tixgo]')){const jid=e.target.closest('[data-tixgo]').dataset.tixgo;goTab('pay');setTimeout(()=>{const b=document.querySelector(`[data-tripedit="${jid}"]`);const tr=b&&b.closest('.trip');if(tr){tr.scrollIntoView({behavior:'smooth',block:'start'});tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),1600);}},150);}else{const gb=e.target.closest('.bk-tile[data-gobook]');if(gb){goTab('pay');}}return;}const d=t.dataset;
   if(d.qe)return quoteEntry(d.qe);
   if(d.qadd)return quickPrice(d.qadd);
+  if(d.iren){renameItem(d.iren,t);return;}
   if(d.qedel){const b=t,row=b.closest('.qe-row');
     if(!b.classList.contains('sure')){$('sheet').querySelectorAll('.qe-del.sure').forEach(x=>{x.classList.remove('sure');x.textContent='✕';x.closest('.qe-row').classList.remove('sure-row');});b.classList.add('sure');row.classList.add('sure-row');b.textContent=ikey((S.vendors.find(x=>x.id===QE)||{}).group||UI.qg)==='plan'?'Remove (Decor + Event)?':'Remove?';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('sure');row.classList.remove('sure-row');b.textContent='✕';},4000);return;}
     const id=d.qedel;S.items=S.items.filter(i=>i.id!==id);Object.values(S.quotes).forEach(q=>{if(q)delete q[id];});save();
@@ -2809,7 +2919,7 @@ async function syPull(){
     else{const keep={};S.payments.forEach(p=>{if(p.img&&p.imgRef)keep[p.imgRef]=p.img;});const ob=S.brand||{};
       S=remote;S.payments.forEach(p=>{if(!p.img&&keep[p.imgRef])p.img=keep[p.imgRef];});
       if(S.brand){['logo','banner','hero'].forEach(k=>{if(!S.brand[k]&&ob[k]&&ob[k+'Ref']===S.brand[k+'Ref'])S.brand[k]=ob[k];});}}
-    migrate();SY.sha=meta.sha;setBase(remote);syReady=true;saveLocal();saveSync();render();
+    migrate();if(typeof trashSnap==='function')trashSnap();SY.sha=meta.sha;setBase(remote);syReady=true;saveLocal();saveSync();render();
     if(SY.dirty)syPush();else{SY.last=SY.last||Date.now();setSyncStatus('ok');}
   }catch(e){setSyncStatus('err',(e.message||e));}
 }
@@ -2898,7 +3008,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&syOn()&&!syBusy&&!SY.dirty)syPull();},60000);
 
 /* ================= RENDER ================= */
-function render(){if(autoLinkBookings())save();applyBrand();if(typeof renderNotify==='function')renderNotify();if(typeof renderPlans==='function')renderPlans();if(typeof renderRem==='function')renderRem();if(typeof pvRefreshIfChanged==='function')pvRefreshIfChanged();$('budget').value=S.budget;renderCountdown();renderHome();renderQuotes();renderShop();renderPay();}
+function render(){if(autoLinkBookings())save();applyBrand();if(typeof renderBin==='function')renderBin();if(typeof renderNotify==='function')renderNotify();if(typeof renderPlans==='function')renderPlans();if(typeof renderRem==='function')renderRem();if(typeof pvRefreshIfChanged==='function')pvRefreshIfChanged();$('budget').value=S.budget;renderCountdown();renderHome();renderQuotes();renderShop();renderPay();}
 render();
 (function(){
   if(/^#(v|s)=/.test(location.hash)){openSharedHash();if(syOn())syPull();else setSyncStatus('off');return;}
