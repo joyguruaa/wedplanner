@@ -307,6 +307,9 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .rp-foot{text-align:center;color:var(--muted);font-size:12.5px;margin:18px 0}
 @media(max-width:700px){.rp-kpi{grid-template-columns:1fr 1fr}.rp-kpi b{font-size:19px}.rp-sec{padding:14px}.rp-t{font-size:13px}.rp-t td,.rp-t th{padding:8px 6px}.rp-t td.bar{display:none}.rp-t.pay tr:not(.tot) td:nth-child(3),.rp-t.pay tr:not(.tot) td:nth-child(4),.rp-t.pay th:nth-child(3),.rp-t.pay th:nth-child(4){display:none}.rp-t.pay tr.tot td:first-child{}.rp-t th:last-child:empty{display:none}}
 @media print{.rp-sec{break-inside:avoid}}
+.rp-old{margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px dashed var(--gold);font-size:13.5px}
+.updbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;background:#3D0711;color:#FFF3E6;border:1px solid rgba(246,196,83,.6);box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;max-width:calc(100vw - 20px)}
+.updbar button#updGo{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#F6C453;color:#3D0711;cursor:pointer;white-space:nowrap}.updbar .x{color:#FFF3E6}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -979,7 +982,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b>2026.12.06-a</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b id="appVer">2026.12.06-b</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1651,6 +1654,7 @@ function renderReportView(P){const B=P.bud,left=B-P.cost,pc=B?Math.min(100,P.cos
   return `<div class="rp">
    <div class="rp-cover"><div class="rp-k">শুভ বিবাহ · Wedding Budget Report</div><h1>${esc(P.T||'WedPlanner')}</h1>${P.ST?`<div class="rp-sub">${esc(P.ST)}</div>`:''}
      <div class="rp-meta"><span>Prepared ${new Date(P.dt||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</span>${P.days!=null?`<span>${P.days} days to go</span>`:''}<span>Read-only</span></div></div>
+   ${!P.cats?`<div class="rp-old">ℹ️ This link was made with an older version of the planner, so only the summary is included. Ask the sender to update the planner and share again for the full report.</div>`:''}
    ${sec('1','Overview',`<div class="rp-kpi"><div><small>Total budget</small><b>${inr(B)}</b></div><div><small>Committed / spent</small><b>${inr(P.cost)}</b><i>${Math.round(pc)}% of budget</i></div><div><small>Paid so far</small><b class="pos">${inr(P.pd)}</b></div><div><small>Still to pay</small><b class="neg">${inr(P.due)}</b></div><div><small>${left>=0?'Left in budget':'Over budget'}</small><b class="${left>=0?'pos':'neg'}">${inr(Math.abs(left))}</b></div><div><small>Projected final cost</small><b>${inr(P.pr)}</b><i>incl. ${inr(P.sl)} shopping still to buy</i></div></div>
      <div class="rp-bar"><i class="c" style="width:${pc}%"></i><i class="p" style="width:${ppc}%"></i></div><div class="rp-leg"><span><i class="p"></i>Paid ${inr(P.pd)}</span><span><i class="c"></i>Committed ${inr(P.cost)}</span><span><i></i>Budget ${inr(B)}</span></div>`)}
    ${cats.length?sec('2','Spending by category',tbl(['Category','Committed','Paid','Balance',''],cats.map(([c,cost,pd])=>`<tr><td>${esc(c)}</td><td class="r">${inr(cost)}</td><td class="r pos">${inr(pd)}</td><td class="r ${cost-pd>0?'neg':''}">${cost-pd>0?inr(cost-pd):'—'}</td><td class="bar"><div><i style="width:${cost/mx*100}%"></i><b style="width:${cost?Math.min(100,pd/cost*100)*cost/mx:0}%"></b></div></td></tr>`).concat([`<tr class="tot"><td>Total</td><td class="r">${inr(cats.reduce((a,c)=>a+c[1],0))}</td><td class="r">${inr(cats.reduce((a,c)=>a+c[2],0))}</td><td class="r">${inr(cats.reduce((a,c)=>a+Math.max(0,c[1]-c[2]),0))}</td><td></td></tr>`]))):''}
@@ -2623,6 +2627,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-binres],[d
   if(d.bindel){const x=S.trash.find(y=>y.id===d.bindel);return ask(`Delete “${x.label}” forever? This can’t be undone.`).then(()=>{S.trash=S.trash.filter(y=>y!==x);const keep=S.trash;S.trash=[x];binPurge(true);S.trash=keep;trashSnap();save();renderBin();});}
   if(d.binempty!==undefined)return ask('Empty the bin? Everything in it is deleted forever.').then(()=>{binPurge(true);trashSnap();save();renderBin();toast('Bin emptied');});});
 trashSnap();
+
+/* ---------- tell every device when a newer planner version is on the website ---------- */
+const APP_VER=(document.getElementById('appVer')||{}).textContent||'';
+async function checkUpdate(){if(document.body.classList.contains('viewmode')||!/^https?:/.test(location.protocol))return;
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/id="appVer">([^<]+)</);
+    if(m&&m[1]!==APP_VER&&m[1]>APP_VER&&!$('updBar')){document.body.insertAdjacentHTML('beforeend',`<div class="updbar" id="updBar">✨ A new version of the planner is ready <button type="button" id="updGo">Update now</button><button type="button" class="x" id="updX">✕</button></div>`);
+      $('updGo').onclick=()=>{location.replace(location.pathname+'?u='+Date.now()+location.hash);};$('updX').onclick=()=>$('updBar').remove();}}catch(e){}}
+setTimeout(checkUpdate,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
 /* ================= GUEST TRAVEL TICKETS ================= */
 const TMODES={Train:'🚆',Bus:'🚌',Flight:'✈️',Car:'🚗',Other:'🧳'};
 const legArr=l=>[l.dir||'',l.mode||'Train',l.no||'',l.name||'',l.from||'',l.to||'',l.date||'',l.dep||'',l.arr||'',l.pnr||'',l.cls||'',l.coach||'',l.seats||'',l.pax||''];
