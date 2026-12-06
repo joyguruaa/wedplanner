@@ -982,7 +982,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b id="appVer">2026.12.06-b</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b id="appVer">2026.12.06-c</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1654,7 +1654,7 @@ function renderReportView(P){const B=P.bud,left=B-P.cost,pc=B?Math.min(100,P.cos
   return `<div class="rp">
    <div class="rp-cover"><div class="rp-k">শুভ বিবাহ · Wedding Budget Report</div><h1>${esc(P.T||'WedPlanner')}</h1>${P.ST?`<div class="rp-sub">${esc(P.ST)}</div>`:''}
      <div class="rp-meta"><span>Prepared ${new Date(P.dt||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</span>${P.days!=null?`<span>${P.days} days to go</span>`:''}<span>Read-only</span></div></div>
-   ${!P.cats?`<div class="rp-old">ℹ️ This link was made with an older version of the planner, so only the summary is included. Ask the sender to update the planner and share again for the full report.</div>`:''}
+   ${!P.cats?`<div class="rp-old">ℹ️ This link was made with an older version of the planner, (made ${new Date(P.dt||0).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}), so only the summary is included. Ask the sender to update the planner and share again for the full report.</div>`:''}
    ${sec('1','Overview',`<div class="rp-kpi"><div><small>Total budget</small><b>${inr(B)}</b></div><div><small>Committed / spent</small><b>${inr(P.cost)}</b><i>${Math.round(pc)}% of budget</i></div><div><small>Paid so far</small><b class="pos">${inr(P.pd)}</b></div><div><small>Still to pay</small><b class="neg">${inr(P.due)}</b></div><div><small>${left>=0?'Left in budget':'Over budget'}</small><b class="${left>=0?'pos':'neg'}">${inr(Math.abs(left))}</b></div><div><small>Projected final cost</small><b>${inr(P.pr)}</b><i>incl. ${inr(P.sl)} shopping still to buy</i></div></div>
      <div class="rp-bar"><i class="c" style="width:${pc}%"></i><i class="p" style="width:${ppc}%"></i></div><div class="rp-leg"><span><i class="p"></i>Paid ${inr(P.pd)}</span><span><i class="c"></i>Committed ${inr(P.cost)}</span><span><i></i>Budget ${inr(B)}</span></div>`)}
    ${cats.length?sec('2','Spending by category',tbl(['Category','Committed','Paid','Balance',''],cats.map(([c,cost,pd])=>`<tr><td>${esc(c)}</td><td class="r">${inr(cost)}</td><td class="r pos">${inr(pd)}</td><td class="r ${cost-pd>0?'neg':''}">${cost-pd>0?inr(cost-pd):'—'}</td><td class="bar"><div><i style="width:${cost/mx*100}%"></i><b style="width:${cost?Math.min(100,pd/cost*100)*cost/mx:0}%"></b></div></td></tr>`).concat([`<tr class="tot"><td>Total</td><td class="r">${inr(cats.reduce((a,c)=>a+c[1],0))}</td><td class="r">${inr(cats.reduce((a,c)=>a+c[2],0))}</td><td class="r">${inr(cats.reduce((a,c)=>a+Math.max(0,c[1]-c[2]),0))}</td><td></td></tr>`]))):''}
@@ -1665,7 +1665,7 @@ function renderReportView(P){const B=P.bud,left=B-P.cost,pc=B?Math.min(100,P.cos
    ${sh.length?sec('5','Shopping',tbl(['List','Items bought','Estimated','Spent'],sh.map(([ic,n,tot,dn,est,sp])=>`<tr><td>${esc(ic)} ${esc(n)}</td><td class="r">${dn} / ${tot}</td><td class="r">${inr(est)}</td><td class="r">${inr(sp)}</td></tr>`))):''}
    ${pays.length?sec('6','All payments',tbl(['Date','Paid for','Category','Mode','Amount'],pays.map(([d,n,a,m,stg,to])=>`<tr><td class="nw">${d?fmtDate(d):'—'}</td><td>${esc(n)}${stg?` <span class="rp-tag">${esc(stg)}</span>`:''}</td><td>${esc(to||'')}</td><td>${esc(m)}</td><td class="r">${inr(a)}</td></tr>`).concat([`<tr class="tot"><td colspan="4">Total paid (${pays.length} payments)</td><td class="r">${inr(pays.reduce((s2,x)=>s2+x[2],0))}</td></tr>`]),'pay'),`<span class="rp-cnt">${pays.length}</span>`):''}
    ${(P.du||[]).length?sec('7','Payments due',tbl(['Vendor','Due by','Balance'],P.du.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[2]?fmtDate(x[2]):'—'}</td><td class="r neg">${inr(x[1])}</td></tr>`))):''}
-   <p class="rp-foot">This is a read-only report shared from ${esc(P.T||'WedPlanner')}. Amounts in Indian Rupees.</p></div>`;}
+   <p class="rp-foot">This is a read-only report shared from ${esc(P.T||'WedPlanner')}. Amounts in Indian Rupees.${P.v?` · made with planner ${esc(P.v)}`:''}</p></div>`;}
 function renderShareView(P){
   const hero=(icon,title,sub,big,bigLabel,tags='')=>`<div class="vd-hero"><div class="who"><div class="av" style="background:rgba(255,255,255,.18);font-size:24px">${icon}</div><div style="min-width:0"><h2>${esc(title)}</h2><div class="cat">${sub}</div></div></div><div class="vd-total"><div><small>${bigLabel}</small><b>${big}</b></div><div class="vd-tags">${tags}</div></div></div>`;
   const prog=(paid,amt)=>`<div class="track" style="height:12px;margin:6px 0 4px"><i class="p" style="width:${amt?Math.min(100,paid/amt*100):0}%"></i></div>`;
@@ -1751,7 +1751,7 @@ window.addEventListener('hashchange',()=>{if(/^#(v|s)=/.test(location.hash))open
 const SHARE_REPO='wedplanner-share';
 const b64u=bytes=>b64enc(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function makeLink(P,files=[]){
-  P.T=WTITLE();P.ST=(S.brand&&S.brand.sub)||'';P.dt=Date.now();
+  P.T=WTITLE();P.ST=(S.brand&&S.brand.sub)||'';P.dt=Date.now();P.v=(document.getElementById('appVer')||{}).textContent||'';
   if(syOn()&&window.crypto&&crypto.subtle){
     try{
       const keyBytes=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
