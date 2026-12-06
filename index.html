@@ -310,6 +310,7 @@ label.f input:focus,label.f select:focus{outline:2px solid var(--gold);backgroun
 .rp-old{margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 18%,transparent);border:1px dashed var(--gold);font-size:13.5px}
 .updbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:200;display:flex;gap:10px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;background:#3D0711;color:#FFF3E6;border:1px solid rgba(246,196,83,.6);box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;max-width:calc(100vw - 20px)}
 .updbar button#updGo{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;background:#F6C453;color:#3D0711;cursor:pointer;white-space:nowrap}.updbar .x{color:#FFF3E6}
+.lang-seg{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.lang-seg>span{font-size:13px;color:var(--muted)}.lang-seg .seg{margin:0}
 .psum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}
 .psum>div{background:var(--surface2);border-radius:12px;padding:8px 10px}.psum small{display:block;font-size:11px;color:var(--muted)}.psum b{font-size:16px}
 @media(max-width:520px){.psum{grid-template-columns:1fr 1fr}}
@@ -982,7 +983,7 @@ body.hero-bg #topbar{background:linear-gradient(rgba(58,4,14,.86),rgba(58,4,14,.
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <p class="muted" style="margin:0 0 8px">Planner version: <b id="appVer">2026.12.06-c</b></p>
+      <p class="muted" style="margin:0 0 8px">Planner version: <b id="appVer">2026.12.06-d</b></p>
       <p class="hint">Deletes everything and starts again with the default item list.</p>
       <button class="btn line" id="reset">Reset all data</button>
     </div>
@@ -1716,6 +1717,7 @@ function showSharedPayload(P,link){
   const ph=P&&(P.ph||'');
   $('svNav').innerHTML=`<button data-svshare><i>📤</i>Share</button><button data-svprint><i>🖨</i>Save PDF</button>`;
   document.title=(P&&P.n?P.n+' — ':'')+kind+' · '+((P&&P.T)||'WedPlanner');
+  if(typeof applyShareLang==='function')applyShareLang(P);
   window.scrollTo(0,0);
 }
 async function loadVid(i){const box=$('shareView').querySelector(`[data-vbox="${i}"]`);if(!box)return;const first=box.firstElementChild;first.outerHTML='<div class="ph-load" style="aspect-ratio:16/9;background:#111;color:#bbb">⏳ Loading video…</div>';
@@ -1779,7 +1781,8 @@ async function makeLink(P,files=[]){
 let SHORT_FAIL=null,ATT_FAIL=[];
 const waClean=t=>t.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/️/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/^ +/gm,'').trim();
 async function shareFlow(text,P,extra={}){
-  toast('Preparing link…');
+  const lang=S.shareLang==='bn'?'bn':'en';P.lang=lang;delete P.att;const text0=text;if(lang==='bn')text=bnStr(text).split('\n').map(bnStr).join('\n');
+  toast(lang==='bn'?'লিংক তৈরি হচ্ছে…':'Preparing link…');
   const files=extra.files||[];ATT_FAIL=[];
   const PR=(extra.proofs||[]).filter(hasProof);const proofF=[];for(const p of PR){const b=await proofBlob(p);if(b)proofF.push(new File([b],proofName(p),{type:b.type||'image/jpeg'}));}
   for(const f of (extra.direct||[])){try{const b=await fileBlob(f);if(b)proofF.push(new File([b],f.name,{type:f.type||b.type}));}catch(e){}}
@@ -1789,6 +1792,7 @@ async function shareFlow(text,P,extra={}){
   const msg=waClean(text.replace('{LINK}',link));
   const wa='https://wa.me/'+(extra.phone?normPhone(extra.phone).replace('+',''):'')+'?text='+encodeURIComponent(msg);
   openSheet('Ready to share',`<div class="full">
+    <div class="lang-seg"><span>Language for the message & page:</span><div class="seg"><button type="button" class="${lang==='en'?'on':''}" data-shlang="en">English</button><button type="button" class="${lang==='bn'?'on':''}" data-shlang="bn">বাংলা</button></div></div>
     <div style="white-space:pre-wrap;background:var(--surface2);border-radius:14px;padding:12px;font-size:14px;max-height:240px;overflow:auto;word-break:break-word">${esc(msg)}</div>
     ${!short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments can only be included with short links.</p>`:''}
     ${short&&files.length?`<p class="muted" style="margin:10px 0 0">📎 Attachments included: <b>${(P.att||[]).length} of ${files.length}</b>${(P.att||[]).length?' — '+P.att.map(a=>esc(a.n)).join(', '):''}</p>`:''}
@@ -1805,6 +1809,7 @@ async function shareFlow(text,P,extra={}){
   $('sfCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied');}catch(e){prompt('Copy',msg);}};
   if($('sfMore'))$('sfMore').onclick=async()=>{try{await navigator.share({text:msg});}catch(e){}};
   if($('sfImg'))$('sfImg').onclick=()=>shareFilesNow(proofF,msg);
+  $('sheet').querySelectorAll('[data-shlang]').forEach(b=>b.onclick=()=>{if(b.dataset.shlang===lang)return;S.shareLang=b.dataset.shlang;saveLocal();$('dlg').close();setTimeout(()=>shareFlow(text0,P,extra),150);});
 }
 
 $('shTest').onclick=async()=>{const r=$('shRes');if(!syOn()){r.textContent='Connect GitHub auto-save first.';return;}r.textContent='Testing…';SHORT_FAIL=null;
@@ -2635,6 +2640,29 @@ async function checkUpdate(){if(document.body.classList.contains('viewmode')||!/
     if(m&&m[1]!==APP_VER&&m[1]>APP_VER&&!$('updBar')){document.body.insertAdjacentHTML('beforeend',`<div class="updbar" id="updBar">✨ A new version of the planner is ready <button type="button" id="updGo">Update now</button><button type="button" class="x" id="updX">✕</button></div>`);
       $('updGo').onclick=()=>{location.replace(location.pathname+'?u='+Date.now()+location.hash);};$('updX').onclick=()=>$('updBar').remove();}}catch(e){}}
 setTimeout(checkUpdate,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
+
+/* ================= SHARE LANGUAGE (English / বাংলা) ================= */
+const BN={"Wedding Budget Report": "বিয়ের বাজেট রিপোর্ট", "Overview": "সংক্ষিপ্ত হিসাব", "OVERVIEW": "সংক্ষিপ্ত হিসাব", "Total budget": "মোট বাজেট", "Committed / spent": "নির্ধারিত / খরচ", "of budget": "বাজেটের", "Paid so far": "এখন পর্যন্ত দেওয়া", "Still to pay": "বাকি দিতে হবে", "Left in budget": "বাজেটে বাকি", "Over budget": "বাজেটের বেশি", "Projected final cost": "আনুমানিক মোট খরচ", "shopping still to buy": "কেনাকাটা বাকি", "Shopping still to buy (est.)": "কেনাকাটা বাকি (আনুমানিক)", "Spending by category": "খাত অনুযায়ী খরচ", "SPENDING BY CATEGORY": "খাত অনুযায়ী খরচ", "Booked vendors": "বুক করা ভেন্ডর", "BOOKED VENDORS": "বুক করা ভেন্ডর", "Quotations received": "প্রাপ্ত কোটেশন", "QUOTATIONS RECEIVED": "প্রাপ্ত কোটেশন", "SHOPPING": "কেনাকাটা", "PAYMENTS DUE": "বাকি পেমেন্ট", "Payments due": "বাকি পেমেন্ট", "All payments": "সব পেমেন্ট", "Total paid": "মোট দেওয়া", "Items bought": "কেনা হয়েছে", "Paid for": "কীসের জন্য", "price pending": "দাম বাকি", "items bought across": "জিনিস কেনা হয়েছে, মোট তালিকা", "of est.": "আনুমানিক", "days to go": "দিন বাকি", "Prepared": "তৈরি", "Read-only": "শুধু দেখার জন্য", "Fully paid": "সম্পূর্ণ দেওয়া", "Final payment": "শেষ পেমেন্ট", "1st payment": "১ম পেমেন্ট", "2nd payment": "২য় পেমেন্ট", "This is a read-only report shared from": "এটি শুধু দেখার জন্য একটি রিপোর্ট, পাঠিয়েছেন", "Amounts in Indian Rupees.": "সব অঙ্ক ভারতীয় টাকায়।", "made with planner": "প্ল্যানার ভার্সন", "Payments recorded": "মোট পেমেন্ট", "Full report with all payments & quotations:": "সব পেমেন্ট ও কোটেশন সহ সম্পূর্ণ রিপোর্ট:", "Due by": "শেষ তারিখ", "Next:": "পরবর্তী:", "due by": "শেষ তারিখ", "Shopping list": "কেনাকাটার তালিকা", "shopping list": "কেনাকাটার তালিকা", "Still to buy": "কেনা বাকি", "Not assigned": "কারও নামে নয়", "To buy": "কেনা বাকি", "Read-only view · shared from": "শুধু দেখার জন্য · পাঠিয়েছেন", "items still to buy": "জিনিস কেনা বাকি", "View list:": "তালিকা দেখুন:", "Total quotation": "মোট কোটেশন", "items priced": "আইটেমের দাম", "Cheapest on": "সবচেয়ে সস্তা", "vs cheapest": "সবচেয়ে সস্তার চেয়ে বেশি", "Where the money goes": "টাকা কোথায় যাচ্ছে", "Share of the total by section": "বিভাগ অনুযায়ী মোটের ভাগ", "Compared with other": "অন্যদের সাথে তুলনা —", "Item-wise prices": "আইটেম অনুযায়ী দাম", "not in total": "মোটে ধরা নেই", "Transport / GST incl.": "যাতায়াত / জিএসটি সহ", "Setup / removal": "সাজানো / খোলা", "Quoted items": "কোটেশনের আইটেম", "Total price (package)": "মোট দাম (প্যাকেজ)", "Item-wise total": "আইটেম অনুযায়ী মোট", "No prices entered yet.": "এখনও দাম দেওয়া হয়নি।", "View full quotation:": "সম্পূর্ণ কোটেশন দেখুন:", "View comparison:": "তুলনা দেখুন:", "Documents & media": "নথি ও ছবি", "quotations": "কোটেশন", "vendors compared": "ভেন্ডরের তুলনা", "vendor compared": "ভেন্ডর", "Lowest quotation": "সবচেয়ে কম কোটেশন", "All quotations": "সব কোটেশন", "Best mix:": "সেরা মিশ্রণ:", "If the cheapest vendor were picked for every item": "প্রতিটি আইটেমে সবচেয়ে সস্তা ভেন্ডর নিলে", "No prices yet": "এখনও দাম নেই", "Agreed amount": "চুক্তির টাকা", "Payment progress": "পেমেন্টের অগ্রগতি", "Not paid": "দেওয়া হয়নি", "No payments yet.": "এখনও কোনো পেমেন্ট নেই।", "View details:": "বিস্তারিত দেখুন:", "Payment made": "পেমেন্ট করা হয়েছে", "Amount paid": "দেওয়া টাকা", "Paid to": "যাকে দেওয়া", "Paid by": "যিনি দিয়েছেন", "Screenshot attached below": "স্ক্রিনশট নিচে দেওয়া আছে", "Screenshot saved in the planner": "স্ক্রিনশট প্ল্যানারে রাখা আছে", "Balance left:": "বাকি:", "View receipt:": "রসিদ দেখুন:", "Payment receipt": "পেমেন্টের রসিদ", "Budget report": "বাজেট রিপোর্ট", "budget report": "বাজেট রিপোর্ট", "Quotation comparison": "কোটেশন তুলনা", "Travel tickets": "যাত্রার টিকিট", "Shared from": "পাঠিয়েছেন", "details as of": "তথ্য", "attachments included": "টি সংযুক্তি আছে", "attachment included": "টি সংযুক্তি আছে", "Up (going)": "যাওয়া", "Down (return)": "ফেরা", "Seats / berth": "সিট / বার্থ", "ticket copies attached below": "টিকিটের কপি নিচে", "ticket copy attached below": "টিকিটের কপি নিচে", "Ticket copies": "টিকিটের কপি", "Tickets & details:": "টিকিট ও বিস্তারিত:", "Tap to enlarge": "বড় করে দেখতে ছুঁয়ে দিন", "Could not load": "লোড হয়নি", "Loading video…": "ভিডিও লোড হচ্ছে…", "Save PDF": "PDF সেভ", "Category": "খাত", "Committed": "নির্ধারিত", "Paid": "দেওয়া", "paid": "দেওয়া", "Balance": "বাকি", "Total": "মোট", "Booked": "বুক করা", "BOOKED": "বুক করা", "Agreed": "চুক্তি", "Budget": "বাজেট", "vendors": "ভেন্ডর", "vendor": "ভেন্ডর", "Lowest": "সবচেয়ে কম", "pending": "বাকি", "Shopping": "কেনাকাটা", "List": "তালিকা", "Estimated": "আনুমানিক", "Spent": "খরচ", "spent": "খরচ", "Date": "তারিখ", "Mode": "মাধ্যম", "Amount": "টাকা", "payments": "পেমেন্ট", "payment": "পেমেন্ট", "Payments": "পেমেন্ট", "Vendor": "ভেন্ডর", "Advance": "অগ্রিম", "advance": "অগ্রিম", "updated": "আপডেট", "bought": "কেনা", "Bought": "কেনা হয়েছে", "Items": "জিনিস", "items": "টি", "item": "টি", "All": "সব", "Cheapest": "সবচেয়ে সস্তা", "cheapest": "সবচেয়ে সস্তা", "sections": "বিভাগ", "Terms": "শর্তাবলী", "Notes": "নোট", "Note": "নোট", "Proof": "প্রমাণ", "quotation": "কোটেশন", "Quotation": "কোটেশন", "incl.": "সহ", "due": "বাকি", "left": "বাকি", "overall": "মোট হিসাব", "Booking": "বুকিং", "Journey": "যাত্রা", "Journeys": "যাত্রা", "Departure": "ছাড়বে", "Arrival": "পৌঁছাবে", "Class": "ক্লাস", "Coach": "কোচ", "Seat": "সিট", "Passengers": "যাত্রী", "Attachments": "সংযুক্তি", "photo": "ছবি", "photos": "ছবি", "video": "ভিডিও", "videos": "ভিডিও", "document": "নথি", "documents": "নথি", "Open": "খুলুন", "Download": "ডাউনলোড", "Share": "শেয়ার", "Details": "বিস্তারিত", "lists": "টি", "est.": "আনুমানিক", "To": "প্রাপক", "Jan": "জানু", "Feb": "ফেব্রু", "Mar": "মার্চ", "Apr": "এপ্রিল", "May": "মে", "Jun": "জুন", "Jul": "জুলাই", "Aug": "আগস্ট", "Sep": "সেপ্টে", "Oct": "অক্টো", "Nov": "নভে", "Dec": "ডিসে", "January": "জানুয়ারি", "February": "ফেব্রুয়ারি", "March": "মার্চ", "April": "এপ্রিল", "June": "জুন", "July": "জুলাই", "August": "আগস্ট", "September": "সেপ্টেম্বর", "October": "অক্টোবর", "November": "নভেম্বর", "December": "ডিসেম্বর", "Mon": "সোম", "Tue": "মঙ্গল", "Wed": "বুধ", "Thu": "বৃহঃ", "Fri": "শুক্র", "Sat": "শনি", "Sun": "রবি", "am": "AM", "pm": "PM", "by": "—"};BN['(BOOKED)']='(বুক করা)';
+const BN_PH=Object.keys(BN).filter(k=>!/^[A-Za-z]+$/.test(k)).sort((a,b)=>b.length-a.length);
+const BN_W=new Set(Object.keys(BN).filter(k=>/^[A-Za-z]+$/.test(k)));
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const BN_PH_RE=BN_PH.map(k=>[new RegExp('(^|[^A-Za-z])'+reEsc(k)+'(?![A-Za-z])','g'),BN[k]]);
+const MON_RE=/(\d)\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December)\b/g;
+function bnStr(t){if(!t||!/[A-Za-z]/.test(t))return t;
+  t=t.replace(MON_RE,(m,d,mo)=>d+' '+BN[mo]);
+  t=t.replace(/#(\d+) of (\d+)/g,'$2-এর মধ্যে #$1').replace(/ quotations?\b/g,' কোটেশন').replace(/ vendors? compared/g,' ভেন্ডরের তুলনা');
+  t=t.replace(/(\d+) of (\d+) items bought across (\d+) lists/g,'$2-এর মধ্যে $1টি কেনা হয়েছে ($3টি তালিকা)').replace(/(\d+) of (\d+) items still to buy/g,'$2-এর মধ্যে $1টি কেনা বাকি').replace(/(\d+) of (\d+) bought/g,'$2-এর মধ্যে $1টি কেনা');
+  BN_PH_RE.forEach(([re,v])=>{t=t.replace(re,(m,pre)=>pre+v);});
+  t=t.replace(/\bby (\d{1,2} \S+)/g,'$1-এর মধ্যে');
+  const toks=t.match(/[A-Za-z][A-Za-z.]*/g)||[];
+  if(toks.length&&toks.every(w=>BN_W.has(w)||BN_W.has(w.replace(/\.$/,''))))t=t.replace(/[A-Za-z][A-Za-z.]*/g,w=>BN[w]??BN[w.replace(/\.$/,'')]??w);
+  else t=t.replace(/(^|[\s•(·*])([A-Za-z]+)(?=\s*(₹|\*₹|:))/g,(m,pre,w)=>BN_W.has(w)?pre+BN[w]:m);
+  return t;}
+function bnDom(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(n=>{if(n.parentElement&&n.parentElement.closest('script,style'))return;const v=bnStr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
+  root.querySelectorAll('[title]').forEach(e=>e.title=bnStr(e.title));}
+function applyShareLang(P){if(!P||P.lang!=='bn')return;document.documentElement.lang='bn';['shareView','svTag','svNav'].forEach(id=>bnDom($(id)));document.title=bnStr(document.title);
+  if(!window._bnObs){window._bnObs=new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)bnDom(n);else if(n.nodeType===3){const v=bnStr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}));});window._bnObs.observe($('shareView'),{childList:true,subtree:true});}}
 /* ================= GUEST TRAVEL TICKETS ================= */
 const TMODES={Train:'🚆',Bus:'🚌',Flight:'✈️',Car:'🚗',Other:'🧳'};
 const legArr=l=>[l.dir||'',l.mode||'Train',l.no||'',l.name||'',l.from||'',l.to||'',l.date||'',l.dep||'',l.arr||'',l.pnr||'',l.cls||'',l.coach||'',l.seats||'',l.pax||''];
